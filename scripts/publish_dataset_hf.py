@@ -11,6 +11,7 @@ from pathlib import Path
 
 from huggingface_hub import HfApi, get_token
 
+ROOT = Path(__file__).resolve().parents[1]
 REPO_ID = "ridloabelian/nusahukum-bench"
 
 
@@ -71,8 +72,8 @@ Setiap respons memakai `<think>...</think>` Bahasa Indonesia murni, `Analisis Hu
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Stage & publish NusaHukum-Bench to Hugging Face Hub")
-    parser.add_argument("--bench-dir", type=Path, default=Path("artifacts/out_nusahukum_bench"))
-    parser.add_argument("--stage-dir", type=Path, default=Path("artifacts/hf_dataset_stage"))
+    parser.add_argument("--bench-dir", type=Path, default=ROOT / "artifacts" / "out_nusahukum_bench")
+    parser.add_argument("--stage-dir", type=Path, default=ROOT / "artifacts" / "hf_dataset_stage")
     args = parser.parse_args()
 
     bench_dir = args.bench_dir.resolve()

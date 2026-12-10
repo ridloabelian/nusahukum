@@ -102,7 +102,7 @@ def build_all(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build NusaHukum-Bench Indonesian verifiable legal dataset")
-    parser.add_argument("--out-dir", type=Path, default=Path("artifacts/out_nusahukum_bench"))
+    parser.add_argument("--out-dir", type=Path, default=ROOT / "artifacts" / "out_nusahukum_bench")
     parser.add_argument("--seed", type=int, default=20261210)
     parser.add_argument("--audit-only", action="store_true")
     parser.add_argument("--skip-parquet", action="store_true")

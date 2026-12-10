@@ -9,12 +9,13 @@ from pathlib import Path
 
 from huggingface_hub import HfApi, get_token
 
+ROOT = Path(__file__).resolve().parents[1]
 SPACE_ID = "ridloabelian/nusahukum-playground"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Publish NusaHukum-8B Playground to HF Spaces")
-    parser.add_argument("--space-dir", type=Path, default=Path("space_playground"))
+    parser.add_argument("--space-dir", type=Path, default=ROOT / "space_playground")
     args = parser.parse_args()
 
     space_dir = args.space_dir.resolve()

@@ -115,11 +115,12 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
             ans = format_idr(res[field])
             up_base = res["up_months"] * wage
             upmk_base = res["upmk_months"] * wage
+            mult_label = {"1/2": "0,5", "1": "1", "7/4": "1,75", "2": "2"}[str(res["up_mult"])]
             think = [
                 f"Tabel UP Pasal 40 ayat (2) PP 35/2021 (<1 thn=1, 1-<2=2, 2-<3=3, 3-<4=4, 4-<5=5, 5-<6=6, 6-<7=7, 7-<8=8, >=8=9 bulan): masa kerja {years} tahun -> UP dasar = {res['up_months']} bulan upah ({up_base}).",
                 f"Tabel UPMK Pasal 40 ayat (3) PP 35/2021 (<3=0, 3-<6=2, 6-<9=3, 9-<12=4, 12-<15=5, 15-<18=6, 18-<21=7, 21-<24=8, >=24=10 bulan): masa kerja {years} tahun -> UPMK = {res['upmk_months']} bulan upah ({upmk_base}).",
-                f"Pengali {res['basis']}: efisiensi mencegah kerugian = 1x UP + 1x UPMK; efisiensi merugi = 0,5x UP + 1x UPMK; SP3 = 0,5x UP + 1x UPMK. Maka pengali UP = {res['up_mult']}, pengali UPMK = {res['upmk_mult']}.",
-                f"UP = {res['up_mult']} x {up_base} = {res['up_idr']}; UPMK = {upmk_base}. Total hak = {res['up_idr']} + {res['upmk_idr']} = {res['total_idr']} ({ans}).",
+                f"Pengali {res['basis']}: efisiensi mencegah kerugian = 1x UP + 1x UPMK; efisiensi merugi = 0,5x UP + 1x UPMK; SP3 = 0,5x UP + 1x UPMK. Maka pengali UP = {mult_label}x, pengali UPMK = 1x.",
+                f"UP = {mult_label} x {up_base} = {res['up_idr']}; UPMK = {upmk_base}. Total hak = {res['up_idr']} + {res['upmk_idr']} = {res['total_idr']} ({ans}).",
             ]
             steps = [
                 f"Tentukan komponen masa kerja {years} tahun: UP = {res['up_months']} bulan upah; UPMK = {res['upmk_months']} bulan upah.",
@@ -152,10 +153,11 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
             up_base = res["up_months"] * wage
             upmk_base = res["upmk_months"] * wage
             wage_day25 = wage // 25
+            mult_label = {"1/2": "0,5", "1": "1", "7/4": "1,75", "2": "2"}[str(res["up_mult"])]
             up_step = (
                 f"UP (1,75x) = {up_base} + 0,75 x {up_base} = {up_base} + {(3 * up_base) // 4} = {res['up_idr']}."
-                if res["up_mult"] == 1.75
-                else f"UP ({res['up_mult']}x) = {res['up_mult']} x {up_base} = {res['up_idr']}."
+                if res["up_mult"] == "7/4"
+                else f"UP ({mult_label}x) = {mult_label} x {up_base} = {res['up_idr']}."
             )
             think = [
                 f"Tabel UP Pasal 40 ayat (2) PP 35/2021 (<8 thn naik 1 bln/thn, >=8 thn=9 bulan): {years} tahun -> UP dasar = {res['up_months']} x {wage} = {up_base}.",

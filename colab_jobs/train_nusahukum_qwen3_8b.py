@@ -707,11 +707,20 @@ def run_pipeline(args: argparse.Namespace) -> None:
     work_root.mkdir(parents=True, exist_ok=True)
     print_disk("pipeline_start")
 
-    if not (bench_dir / "train.jsonl").is_file() or not (bench_dir / "test.jsonl").is_file():
-        print("[phase1] Generating clean-room NusaHukum-Bench dataset...", flush=True)
-        run_cmd([sys.executable, str(ROOT / "scripts" / "build_dataset.py"), "--out-dir", str(bench_dir), "--skip-parquet"])
-    else:
-        print(f"[phase1] Reusing staged {bench_dir}", flush=True)
+    print("[phase1] Regenerating clean-room NusaHukum-Bench dataset from src/nusahukum...", flush=True)
+    if bench_dir.exists():
+        shutil.rmtree(bench_dir)
+    run_cmd([sys.executable, str(ROOT / "scripts" / "build_dataset.py"), "--out-dir", str(bench_dir), "--skip-parquet"])
+
+    if args.upload_hf:
+        from huggingface_hub import hf_hub_download
+
+        local_test_sha = sha256_file(bench_dir / "test.jsonl")
+        hf_test_path = Path(hf_hub_download(repo_id=DATASET_REPO_ID, filename="test.jsonl", repo_type="dataset"))
+        hf_test_sha = sha256_file(hf_test_path)
+        if local_test_sha != hf_test_sha:
+            raise RuntimeError(f"HF dataset test.jsonl SHA-256 mismatch: local={local_test_sha} vs hub={hf_test_sha}")
+        print(f"[phase1] Verified local test.jsonl == HF {DATASET_REPO_ID} test.jsonl ({local_test_sha})", flush=True)
 
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA GPU required for NusaHukum-8B Qwen3-8B training.")
