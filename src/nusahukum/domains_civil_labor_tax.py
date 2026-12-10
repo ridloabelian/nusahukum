@@ -55,6 +55,7 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
             "lab_tst_pkwt_nonfixed_trap",
             "lab_tst_mixed_overtime_week",
             "lab_tst_death_or_sick_2x",
+            "lab_tst_concept_mc",
         ]
 
     arch = archetypes[idx % len(archetypes)]
@@ -102,9 +103,9 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
             field = "total_idr"
             res = compute_severance_pp35(wage, years, reason, leave_days, repat)
             reason_txt = {
-                "efisiensi_non_rugi": "efisiensi guna mencegah kerugian perusahaan (Pasal 43 ayat 2 PP 35/2021: 1x UP + 1x UPMK)",
-                "efisiensi_rugi": "efisiensi karena perusahaan mengalami kerugian (Pasal 43 ayat 1 PP 35/2021: 0,5x UP + 1x UPMK)",
-                "sp3_pelanggaran": "pelanggaran perjanjian kerja setelah SP1, SP2, dan SP3 (Pasal 52 ayat 1 PP 35/2021: 0,5x UP + 1x UPMK)",
+                "efisiensi_non_rugi": "efisiensi guna mencegah kerugian usaha tanpa perusahaan mengalami rugi sesuai Pasal 43 ayat (2) PP 35/2021",
+                "efisiensi_rugi": "efisiensi akibat perusahaan sudah mengalami kerugian sesuai Pasal 43 ayat (1) PP 35/2021",
+                "sp3_pelanggaran": "pelanggaran perjanjian kerja setelah diberikan surat peringatan pertama hingga ketiga (SP3) sesuai Pasal 52 ayat (1) PP 35/2021",
             }[reason]
             prompt = (
                 f"Pekerja {name} di {org} ({city}) memiliki masa kerja penuh {years} tahun dengan upah bulanan {format_idr(wage)}. "
@@ -112,11 +113,13 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
                 f"Berapa total hak pesangon dan UPMK pekerja tersebut dalam Rupiah?"
             )
             ans = format_idr(res[field])
+            up_base = res["up_months"] * wage
+            upmk_base = res["upmk_months"] * wage
             think = [
-                f"Tabel Pasal 40 ayat (2) PP 35/2021: masa kerja {years} tahun mendapat Uang Pesangon (UP) = {res['up_months']} bulan upah.",
-                f"Tabel Pasal 40 ayat (3) PP 35/2021: Uang Penghargaan Masa Kerja (UPMK) untuk <3 thn=0, 3-5=2, 6-8=3, 9-11=4, 12-14=5, 15-17=6, 18-20=7, 21-23=8, >=24=10 bulan. Jadi untuk {years} tahun, UPMK = {res['upmk_months']} bulan upah.",
-                f"Pengali alasan PHK ({res['basis']}): UP = {res['up_mult']} x {res['up_months']} x {wage} = {res['up_idr']}; UPMK = {res['upmk_mult']} x {res['upmk_months']} x {wage} = {res['upmk_idr']}.",
-                f"Total hak = {res['up_idr']} + {res['upmk_idr']} = {res['total_idr']} ({ans}).",
+                f"Tabel UP Pasal 40 ayat (2) PP 35/2021 (<1 thn=1, 1-<2=2, 2-<3=3, 3-<4=4, 4-<5=5, 5-<6=6, 6-<7=7, 7-<8=8, >=8=9 bulan): masa kerja {years} tahun -> UP dasar = {res['up_months']} bulan upah ({up_base}).",
+                f"Tabel UPMK Pasal 40 ayat (3) PP 35/2021 (<3=0, 3-<6=2, 6-<9=3, 9-<12=4, 12-<15=5, 15-<18=6, 18-<21=7, 21-<24=8, >=24=10 bulan): masa kerja {years} tahun -> UPMK = {res['upmk_months']} bulan upah ({upmk_base}).",
+                f"Pengali {res['basis']}: efisiensi mencegah kerugian = 1x UP + 1x UPMK; efisiensi merugi = 0,5x UP + 1x UPMK; SP3 = 0,5x UP + 1x UPMK. Maka pengali UP = {res['up_mult']}, pengali UPMK = {res['upmk_mult']}.",
+                f"UP = {res['up_mult']} x {up_base} = {res['up_idr']}; UPMK = {upmk_base}. Total hak = {res['up_idr']} + {res['upmk_idr']} = {res['total_idr']} ({ans}).",
             ]
             steps = [
                 f"Tentukan komponen masa kerja {years} tahun: UP = {res['up_months']} bulan upah; UPMK = {res['upmk_months']} bulan upah.",
@@ -131,26 +134,34 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
             field = "total_idr"
             res = compute_severance_pp35(wage, years, reason, leave_days, repat)
             reason_desc = {
-                "pensiun": "memasuki usia pensiun (Pasal 56 PP 35/2021: 1,75x UP + 1x UPMK + UPH)",
-                "meninggal_dunia": "pekerja meninggal dunia sehingga ahli waris berhak atas Pasal 57 PP 35/2021 (2x UP + 1x UPMK + UPH)",
-                "sakit_berkepanjangan": "sakit berkepanjangan melebihi 12 bulan sesuai Pasal 55 PP 35/2021 (2x UP + 1x UPMK + UPH)",
-                "efisiensi_non_rugi": "efisiensi pencegahan kerugian menurut Pasal 43 ayat (2) PP 35/2021 (1x UP + 1x UPMK + UPH)",
+                "pensiun": "memasuki batas usia pensiun sesuai Pasal 56 PP 35/2021",
+                "meninggal_dunia": "wafat semasa bekerja sehingga keluarga mengajukan klaim Pasal 57 PP 35/2021",
+                "sakit_berkepanjangan": "menderita sakit berkepanjangan melewati setahun penuh menurut Pasal 55 PP 35/2021",
+                "efisiensi_non_rugi": "efisiensi guna mencegah kerugian perusahaan sesuai Pasal 43 ayat (2) PP 35/2021",
             }[reason]
             uph_txt = (
-                f"Pekerja juga punya {leave_days} hari cuti tahunan belum diambil (proporsional hari/25 x upah bulanan) serta ongkos pulang {format_idr(repat)}."
+                f"Pekerja juga punya {leave_days} hari cuti tahunan belum diambil (dihitung proporsional hari/25 x upah bulanan) serta ongkos pulang {format_idr(repat)}."
                 if with_uph
-                else "Komponen cuti tersisa dan biaya pemulangan bernilai nol."
+                else "Tanpa memperhitungkan sisa cuti tahunan maupun ongkos pulang."
             )
             prompt = (
                 f"Staf {name} bekerja di {org} ({city}) selama {years} tahun bergaji tetap {format_idr(wage)} dan diakhiri hubungannya karena {reason_desc}. "
                 f"{uph_txt} Hitung total seluruh hak UP, UPMK, dan UPH dalam Rupiah!"
             )
             ans = format_idr(res[field])
+            up_base = res["up_months"] * wage
+            upmk_base = res["upmk_months"] * wage
+            wage_day25 = wage // 25
+            up_step = (
+                f"UP (1,75x) = {up_base} + 0,75 x {up_base} = {up_base} + {(3 * up_base) // 4} = {res['up_idr']}."
+                if res["up_mult"] == 1.75
+                else f"UP ({res['up_mult']}x) = {res['up_mult']} x {up_base} = {res['up_idr']}."
+            )
             think = [
-                f"Pasal 40 ayat (2)-(3) PP 35/2021 untuk {years} tahun: UP dasar = {res['up_months']} bulan upah; Uang Penghargaan Masa Kerja (UPMK) = {res['upmk_months']} bulan upah.",
-                f"Alasan {res['basis']}: pengali UP = {res['up_mult']} dan UPMK = {res['upmk_mult']}.",
-                f"UP = {res['up_idr']}; UPMK = {res['upmk_idr']}.",
-                f"UPH Pasal 40 ayat (4) = ({leave_days}/25) x {wage} + {repat} = {res['leave_uph_idr']} + {repat} = {res['uph_idr']}.",
+                f"Tabel UP Pasal 40 ayat (2) PP 35/2021 (<8 thn naik 1 bln/thn, >=8 thn=9 bulan): {years} tahun -> UP dasar = {res['up_months']} x {wage} = {up_base}.",
+                f"Tabel UPMK Pasal 40 ayat (3) (<3=0, 3-5=2, 6-8=3, 9-11=4, 12-14=5, 15-17=6, 18-20=7, 21-23=8, >=24=10): {years} tahun -> UPMK = {res['upmk_months']} x {wage} = {upmk_base}.",
+                f"Aturan pengali {res['basis']}: pensiun = 1,75x UP, meninggal/sakit >12 bln = 2x UP, efisiensi cegah rugi = 1x UP (UPMK selalu 1x). {up_step}",
+                f"UPH cuti: 1/25 upah = 4% x {wage} = {wage_day25}; untuk {leave_days} hari = {leave_days} x {wage_day25} = {res['leave_uph_idr']}; tambah ongkos pulang {repat} = {res['uph_idr']}.",
                 f"Total akhir = {res['up_idr']} + {res['upmk_idr']} + {res['uph_idr']} = {res['total_idr']} ({ans}).",
             ]
             steps = [
@@ -268,10 +279,12 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
                 f"serta tunjangan tetap {format_idr(fixed_allow)} setiap bulan. Saat kontrak berakhir waktunya menurut Pasal 15-16 PP 35/2021, "
                 f"berapa uang kompensasi PKWT yang wajib diterima pekerja?"
             )
+            per_12 = res["fixed_wage_idr"] // 12
             think = [
-                "Pasal 15 dan Pasal 16 ayat (1) PP 35/2021 menetapkan uang kompensasi PKWT = (masa kerja dalam bulan / 12) x 1 bulan upah.",
-                f"Upah dasar = {base_wage} + {fixed_allow} = {res['fixed_wage_idr']}.",
-                f"Kompensasi = ({months}/12) x {res['fixed_wage_idr']} = {res['compensation_idr']} ({ans}).",
+                "Pasal 15 dan Pasal 16 ayat (1) PP 35/2021 menetapkan uang kompensasi PKWT = (masa kerja dalam bulan / 12) x 1 bulan upah tetap.",
+                f"Upah tetap = {base_wage} + {fixed_allow} = {res['fixed_wage_idr']}.",
+                f"Nilai seperdua belas upah = {res['fixed_wage_idr']} / 12 = {per_12}.",
+                f"Kompensasi {months} bulan = {months} x {per_12} = {res['compensation_idr']} ({ans}).",
             ]
             steps = [
                 f"Jumlahkan upah tetap bulanan: {format_idr(base_wage)} + {format_idr(fixed_allow)} = {format_idr(res['fixed_wage_idr'])}.",
@@ -283,10 +296,12 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
                 f"komponen tunjangan tetap sebesar {format_idr(fixed_allow)}, plus tunjangan makan dan transport tidak tetap berdasarkan absensi harian {format_idr(non_fixed)}. "
                 f"Sesuai Pasal 16 ayat (2) PP 35/2021, hitung uang kompensasi akhir kontraknya!"
             )
+            per_12 = res["fixed_wage_idr"] // 12
             think = [
                 "Pasal 16 ayat (2) PP 35/2021 mengatur upah perhitungan kompensasi PKWT hanyalah upah pokok ditambah tunjangan tetap; tunjangan tidak tetap (kehadiran/transport/makan) dikeluarkan.",
-                f"Upah tetap = {base_wage} + {fixed_allow} = {res['fixed_wage_idr']} (abaikan {non_fixed}).",
-                f"Uang kompensasi = ({months}/12) x {res['fixed_wage_idr']} = {res['compensation_idr']} ({ans}).",
+                f"Upah tetap = {base_wage} + {fixed_allow} = {res['fixed_wage_idr']} (keluarkan tunjangan tidak tetap {non_fixed}).",
+                f"Bagi 12 bulan: {res['fixed_wage_idr']} / 12 = {per_12} per bulan.",
+                f"Kalikan masa kerja {months} bulan: {months} x {per_12} = {res['compensation_idr']} ({ans}).",
             ]
             steps = [
                 f"Keluarkan tunjangan tidak tetap ({format_idr(non_fixed)}) berdasarkan Pasal 16 ayat (2) PP 35/2021 sehingga upah dasar = {format_idr(res['fixed_wage_idr'])}.",
@@ -328,7 +343,13 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
     unit_hour = rng.choice([30_000, 40_000, 50_000, 60_000])
     wage = 173 * unit_hour
     if arch == "lab_trn_overtime_all":
-        mode_ot = idx % 3
+        mode_ot = 2 if (idx % 2 == 0) else ((idx // 2) % 2)
+        explicit_173 = (idx % 5 == 0)
+        rule_phrase = "dengan rumus upah sejam 1/173 x upah sebulan (Pasal 31-32 PP 35/2021)" if explicit_173 else "berdasarkan ketentuan Pasal 31-32 PP 35/2021"
+        verify_173 = (
+            f"Pasal 32 ayat (2) PP 35/2021 menetapkan upah sejam = 1/173 x {wage} = {unit_hour} "
+            f"(uji: {unit_hour} x 100 + {unit_hour} x 70 + {unit_hour} x 3 = {100 * unit_hour} + {70 * unit_hour} + {3 * unit_hour} = {wage})."
+        )
         if mode_ot == 0:
             wd_hours = [rng.choice([2, 3, 4])]
             hl_hours: list[int] = []
@@ -337,13 +358,13 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
             h = wd_hours[0]
             prompt = (
                 f"Pegawai {name} di {org} ({city}) menerima upah sebulan {format_idr(wage)} dan melaksanakan kerja lembur selama {h} jam pada satu hari kerja biasa. "
-                f"Dengan rumus upah sejam 1/173 x upah sebulan (Pasal 31-32 PP 35/2021), hitung total upah lembur yang wajib dibayar!"
+                f"Mengacu {rule_phrase}, hitung total upah lembur yang wajib dibayar!"
             )
             think = [
-                f"Upah sejam = {wage} / 173 = {unit_hour}.",
+                verify_173,
                 f"Pasal 31 ayat (1) huruf a PP 35/2021 (hari kerja): jam ke-1 = 1,5x; {h - 1} jam berikutnya = 2x.",
                 f"Total pengali = 1,5 + 2*({h - 1}) = {res['total_multiplier']} kali upah sejam.",
-                f"Upah lembur = {res['total_multiplier']} * {unit_hour} = {res['total_overtime_idr']} ({ans}).",
+                f"Upah lembur = {res['total_multiplier']} x {unit_hour} = {res['total_overtime_idr']} ({ans}).",
             ]
             steps = [
                 f"Hitung upah sejam = {format_idr(wage)} / 173 = {format_idr(unit_hour)}.",
@@ -357,10 +378,10 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
             h = hl_hours[0]
             prompt = (
                 f"Perusahaan {org} di {city} (sistem 5 hari kerja) menugaskan {name} bergaji bulanan {format_idr(wage)} lembur penuh {h} jam saat hari libur nasional. "
-                f"Menggunakan rumus upah sejam 1/173 serta aturan hari libur Pasal 31(1)(c) PP 35/2021, berapa total upah lembur tersebut?"
+                f"Memakai {rule_phrase} serta tarif hari libur 5 hari kerja, berapa total upah lembur tersebut?"
             )
             think = [
-                f"Upah sejam = {wage} / 173 = {unit_hour}.",
+                verify_173,
                 f"Pasal 31 ayat (1) huruf c PP 35/2021 (5 hari kerja hari libur): jam ke-1 s.d. 8 = 2x per jam; jam ke-9 = 3x; jam ke-10 s.d. 12 = 4x.",
                 f"Untuk {h} jam libur, total pengali = {res['total_multiplier']} x {unit_hour} = {res['total_overtime_idr']} ({ans}).",
             ]
@@ -375,19 +396,23 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
             hl_hours = [hl_h]
             res = compute_overtime_pp35(wage, wd_hours, hl_hours)
             ans = format_idr(res["total_overtime_idr"])
+            wd_mult = Fraction(3, 2) + 2 * (wd_h - 1)
+            hl_mult = 2 * min(8, hl_h) + (3 if hl_h >= 9 else 0) + (4 if hl_h >= 10 else 0)
+            wd_idr = int(wd_mult * unit_hour)
+            hl_idr = hl_mult * unit_hour
             prompt = (
                 f"Staf {name} pada {org} ({city}, pola 5 hari kerja) berupah {format_idr(wage)} melakukan lembur {wd_h} jam pada hari kerja biasa "
-                f"plus {hl_h} jam pada hari libur nasional dalam minggu tersebut. Berdasarkan Pasal 31-32 PP 35/2021, hitung total upah lemburnya!"
+                f"plus {hl_h} jam pada hari libur nasional dalam minggu tersebut. Berdasarkan {rule_phrase}, hitung total upah lemburnya!"
             )
             think = [
-                f"Upah sejam = {wage} / 173 = {unit_hour}.",
-                f"Hari kerja ({wd_h} jam): jam 1 = 1,5x + ({wd_h - 1}) jam x 2 = {Fraction(3, 2) + 2 * (wd_h - 1)}x.",
-                f"Hari libur 5 hari kerja ({hl_h} jam): jam 1-8 = 2x/jam (=16x){' + jam 9 (3x)' if hl_h >= 9 else ''}{' + jam 10 (4x)' if hl_h >= 10 else ''}.",
-                f"Total pengali gabungan = {res['total_multiplier']} x {unit_hour} = {res['total_overtime_idr']} ({ans}).",
+                verify_173,
+                f"Hari kerja ({wd_h} jam): jam 1 = 1,5x + {wd_h - 1} jam x 2 = {float(wd_mult)}x -> nominal = {float(wd_mult)} x {unit_hour} = {wd_idr}.",
+                f"Hari libur 5 hari kerja ({hl_h} jam): jam 1-8 = 16x{' + jam 9 (3x)' if hl_h >= 9 else ''}{' + jam 10 (4x)' if hl_h >= 10 else ''} = {hl_mult}x -> nominal = {hl_mult} x {unit_hour} = {hl_idr}.",
+                f"Total upah lembur = {wd_idr} + {hl_idr} = {res['total_overtime_idr']} ({ans}).",
             ]
             steps = [
                 f"Tentukan upah sejam = {format_idr(wage)} / 173 = {format_idr(unit_hour)}.",
-                f"Jumlahkan faktor lembur hari kerja ({wd_h} jam) dan hari libur ({hl_h} jam) = {res['total_multiplier']}×.",
+                f"Jumlahkan lembur hari kerja ({format_idr(wd_idr)}) dan hari libur ({format_idr(hl_idr)}) dengan faktor total {res['total_multiplier']}×.",
                 f"Total upah lembur minggu ini = {ans}.",
             ]
     elif arch == "lab_val_holiday_overtime":
@@ -478,15 +503,18 @@ def build_tax_sample(split: str, idx: int, rng: random.Random) -> dict[str, Any]
             is_op = True
             res = compute_umkm_pph_final(revs, is_orang_pribadi=True)
             ans = format_idr(res["total_tax"])
+            period_word = rng.choice(["kuartal", "triwulan", "periode"])
             prompt = (
-                f"Wajib Pajak Orang Pribadi {name} pemilik usaha {org} di {city} memakai skema PPh Final UMKM 0,5% (PP 55/2022) dengan omzet per kuartal: "
-                f"Q1 {format_idr(revs[0])}, Q2 {format_idr(revs[1])}, Q3 {format_idr(revs[2])}, dan Q4 {format_idr(revs[3])}. "
+                f"Wajib Pajak Orang Pribadi {name} pemilik usaha {org} di {city} memakai skema PPh Final UMKM 0,5% (PP 55/2022) dengan omzet per {period_word}: "
+                f"{period_word.capitalize()} 1 {format_idr(revs[0])}, {period_word.capitalize()} 2 {format_idr(revs[1])}, {period_word.capitalize()} 3 {format_idr(revs[2])}, dan {period_word.capitalize()} 4 {format_idr(revs[3])}. "
                 f"Hitung total PPh Final terutang satu tahun penuh!"
             )
+            half_sum = revs[0] + revs[1]
             think = [
                 "Pasal 60 ayat (2) PP 55/2022 membebaskan WP Orang Pribadi UMKM dari PPh Final 0,5% atas bagian peredaran bruto sampai Rp500.000.000 per tahun pajak.",
-                f"Total omzet = {res['total_omzet']}. Bagian kena pajak = {res['total_omzet']} - 500.000.000 = {res['taxable_omzet']}.",
-                f"PPh Final = 0,5% x {res['taxable_omzet']} = {res['total_tax']} ({ans}).",
+                f"Jumlah dua periode awal = {revs[0]} + {revs[1]} = {half_sum}; tambah dua akhir = {revs[2]} + {revs[3]} = {revs[2] + revs[3]}; total omzet = {res['total_omzet']}.",
+                f"Bagian kena pajak = {res['total_omzet']} - 500.000.000 = {res['taxable_omzet']}.",
+                f"PPh Final = 0,5% x {res['taxable_omzet']} = {res['taxable_omzet']} / 200 = {res['total_tax']} ({ans}).",
             ]
             steps = [
                 f"Jumlahkan omzet tahunan menjadi {format_idr(res['total_omzet'])}, lalu kurangi batas bebas pajak WP OP Rp500.000.000 -> DPP = {format_idr(res['taxable_omzet'])}.",
@@ -566,31 +594,39 @@ def build_tax_sample(split: str, idx: int, rng: random.Random) -> dict[str, Any]
 
     if arch in {"tax_trn_pmk131_mixed", "tax_val_pmk131_luxury", "tax_tst_pmk131_mixed"}:
         if arch == "tax_trn_pmk131_mixed":
-            non_mewah = [rng.choice([10, 20, 30, 50]) * 1_000_000]
-            has_lux = (idx % 2 == 0)
-            mewah = [rng.choice([40, 60, 80]) * 1_000_000] if has_lux else []
-            bebas = [rng.choice([5, 10]) * 1_000_000] if has_lux else []
-            ask_tot = (idx % 4 == 0)
+            non_mewah = [rng.choice([10, 20, 30, 40, 50]) * 1_000_000]
+            has_lux = (idx % 4 != 3)
+            mewah = [rng.choice([40, 60, 80, 100]) * 1_000_000] if has_lux else []
+            bebas = [rng.choice([5, 10, 15]) * 1_000_000] if has_lux else []
+            ask_tot = (idx % 2 == 0) if has_lux else False
             field = "total_tagihan" if ask_tot else "total_ppn"
             res = compute_pmk131_ppn(non_mewah, mewah, bebas)
             ans = format_idr(res[field])
+            dpp_nm = (non_mewah[0] * 11) // 12
+            subtotal_harga = sum(non_mewah) + sum(mewah) + sum(bebas)
             if has_lux:
                 q_part = "total tagihan akhir beserta PPN" if ask_tot else "total seluruh PPN terutang"
                 prompt = (
                     f"{org} di {city} menerbitkan transaksi ke {name}: barang umum non-mewah senilai {format_idr(non_mewah[0])}, unit barang kena PPnBM mewah seharga {format_idr(mewah[0])}, dan bahan pangan beras bebas PPN {format_idr(bebas[0])}. "
-                    f"Sesuai PMK 131/2024 (non-mewah DPP 11/12 sehingga efektif 11%; mewah tarif penuh 12%; pokok 0%), hitung {q_part}!"
+                    f"Sesuai PMK 131/2024 (non-mewah DPP 11/12 tarif 12%; mewah tarif penuh 12%; pokok 0%), hitung {q_part}!"
                 )
+                think = [
+                    f"Langkah 1 BKP non-mewah: DPP Nilai Lain = (11/12) x {non_mewah[0]} = {dpp_nm}, lalu wajib kalikan tarif 12% sehingga PPN non-mewah = 12% x (11/12) x {non_mewah[0]} = 11% x {non_mewah[0]} = {res['ppn_non_mewah']} (ingat: DPP Nilai Lain bukanlah PPN!).",
+                    f"Langkah 2 Barang mewah PPnBM: tarif penuh 12% tanpa 11/12 = 12% x {mewah[0]} = {res['ppn_mewah']}.",
+                    f"Langkah 3 Bahan pokok bebas PPN = 0.",
+                    f"Total PPN = {res['ppn_non_mewah']} + {res['ppn_mewah']} = {res['total_ppn']}. Total harga barang = {non_mewah[0]} + {mewah[0]} + {bebas[0]} = {subtotal_harga}. Total tagihan akhir = {subtotal_harga} + {res['total_ppn']} = {res['total_tagihan']}.",
+                ]
             else:
                 prompt = (
                     f"{org} di {city} menjual perangkat komputer kantor (BKP non-mewah) kepada {name} senilai harga jual {format_idr(non_mewah[0])}. "
                     f"Menggunakan rumus DPP Nilai Lain 11/12 dengan tarif 12% sesuai PMK 131/2024, hitung PPN terutang!"
                 )
-            think = [
-                f"PMK 131/2024 membedakan BKP non-mewah (PPN = 12% x 11/12 = 11% x {non_mewah[0]} = {res['ppn_non_mewah']}) dengan barang mewah PPnBM (PPN penuh 12% x {res['dpp_mewah']} = {res['ppn_mewah']}) serta barang pokok bebas PPN (Rp0).",
-                f"Total PPN = {res['ppn_non_mewah']} + {res['ppn_mewah']} = {res['total_ppn']}; Total tagihan = {res['total_tagihan']}.",
-            ]
+                think = [
+                    f"DPP Nilai Lain non-mewah = (11/12) x {non_mewah[0]} = {dpp_nm}.",
+                    f"PPN terutang = 12% x DPP = 12% x (11/12) x {non_mewah[0]} = 11% x {non_mewah[0]} = {res['ppn_non_mewah']} ({ans}).",
+                ]
             steps = [
-                f"Hitung PPN BKP non-mewah (efektif 11%) = {format_idr(res['ppn_non_mewah'])} dan PPN mewah (12%) = {format_idr(res['ppn_mewah'])}.",
+                f"Hitung PPN BKP non-mewah (12% × 11/12 = efektif 11%) = {format_idr(res['ppn_non_mewah'])} dan PPN mewah (12%) = {format_idr(res['ppn_mewah'])}.",
                 f"Hasil perhitungan sesuai PMK 131/2024 adalah {ans}.",
             ]
         elif arch == "tax_val_pmk131_luxury":
@@ -656,10 +692,16 @@ def build_tax_sample(split: str, idx: int, rng: random.Random) -> dict[str, Any]
     if arch in {"tax_trn_pph21_hpp", "tax_tst_pph21_multibracket"}:
         if arch == "tax_trn_pph21_hpp":
             ptkp_st = rng.choice(["TK/0", "TK/1", "K/0", "K/1", "K/2", "K/3"])
-            net_inc = rng.choice([120, 180, 260, 350, 410]) * 1_000_000
+            net_inc = rng.choice([180, 260, 320, 360, 400, 440]) * 1_000_000
+            show_ptkp_hint = (idx % 3 == 0)
+            ptkp_clause = (
+                "Memakai PTKP resmi (TK/0=54jt, +4,5jt kawin, +4,5jt per tanggungan maks 3) dan lapisan Pasal 17 UU HPP (5% s.d. 60jt, 15% >60-250jt, 25% >250-500jt)"
+                if show_ptkp_hint
+                else "Memakai ketentuan PTKP resmi dan lapisan progresif Pasal 17 UU HPP (5% s.d. 60 jt, 15% >60-250 jt, 25% >250-500 jt)"
+            )
             prompt = (
                 f"Pegawai tetap {name} di {org} ({city}) berstatus {ptkp_st} dengan penghasilan neto setahun {format_idr(net_inc)}. "
-                f"Memakai PTKP resmi (TK/0=54jt, +4,5jt kawin, +4,5jt per tanggungan maks 3) dan lapisan Pasal 17 UU HPP (5% s.d. 60jt, 15% >60-250jt, 25% >250-500jt), hitung PPh Orang Pribadi terutang setahun!"
+                f"{ptkp_clause}, hitung PPh Orang Pribadi terutang setahun!"
             )
         else:
             ptkp_st = rng.choice(["K/2", "K/3", "TK/1"])
@@ -670,14 +712,24 @@ def build_tax_sample(split: str, idx: int, rng: random.Random) -> dict[str, Any]
             )
         res = compute_pph21_hpp_annual(net_inc, ptkp_st)
         ans = format_idr(res["annual_tax_idr"])
+        pkp = res["pkp"]
+        b1 = min(60_000_000, pkp)
+        b2 = max(0, min(250_000_000, pkp) - 60_000_000)
+        b3 = max(0, pkp - 250_000_000)
+        t1 = (b1 * 5) // 100
+        t2 = (b2 * 15) // 100
+        t3 = (b3 * 25) // 100
         think = [
-            f"PTKP {ptkp_st} = {res['ptkp']}. PKP = {net_inc} - {res['ptkp']} = {res['pkp']}.",
-            "Terapkan lapisan tarif Pasal 17 UU HPP: 5% atas Rp60 juta pertama (= Rp3.000.000), 15% atas Rp190 juta berikutnya (Rp60-250 jt), dan 25% atas kelebihan di atas Rp250 juta.",
-            f"Hasil perhitungan eksak PPh tahunan = {res['annual_tax_idr']} ({ans}).",
+            f"Ingat nilai PTKP resmi: TK/0=54.000.000, +4.500.000 status kawin (K/0=58.500.000), +4.500.000 tiap tanggungan maks 3 (TK/1=58.500.000, K/1=63.000.000, K/2=67.500.000, K/3=72.000.000). Jadi PTKP {ptkp_st} = {res['ptkp']}.",
+            f"Langkah wajib: kurangi neto dengan PTKP -> PKP = {net_inc} - {res['ptkp']} = {pkp}.",
+            f"Lapisan 1 (5% s.d. 60 jt): 5% x {b1} = {t1}.",
+            f"Lapisan 2 (15% atas >60-250 jt): 15% x {b2} = {t2}.",
+            f"Lapisan 3 (25% atas >250-500 jt): 25% x {b3} = {t3}.",
+            f"Total PPh tahunan = {t1} + {t2} + {t3} = {res['annual_tax_idr']} ({ans}).",
         ]
         steps = [
             f"Kurangi penghasilan neto {format_idr(net_inc)} dengan PTKP {ptkp_st} ({format_idr(res['ptkp'])}) -> PKP = {format_idr(res['pkp'])}.",
-            f"Hitung lapisan progresif UU HPP Pasal 17 menghasilkan PPh terutang = {ans}.",
+            f"Hitung lapisan progresif UU HPP Pasal 17 ({format_idr(t1)} + {format_idr(t2)} + {format_idr(t3)}) menghasilkan PPh terutang = {ans}.",
         ]
         return {
             "domain": "perpajakan_regulasi",
@@ -716,7 +768,7 @@ def build_tax_sample(split: str, idx: int, rng: random.Random) -> dict[str, Any]
             "gold_answer": ans,
             "rubric_keywords": ["Pasal 23", "2%", ans],
             "response": format_legal_response(think, steps, ans),
-            "proof_spec": {"kind": "combined_invoice_pph23", "dpp": fee, "withholding_pct": 2} if False else {"kind": "int_rule", "expected_int": res["tax_idr"]} if False else {"kind": "pdp_fine", "revenue": fee},  # wait: keep exact dedicated proof kind!
+            "proof_spec": {"kind": "pph23", "fee": fee, "withholding_pct": 2},
         }
 
     if arch == "tax_trn_invoice_ppn_pph23":

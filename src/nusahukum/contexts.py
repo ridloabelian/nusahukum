@@ -441,6 +441,42 @@ KUHP_RULES: dict[str, list[dict[str, object]]] = {
             "reason": "Pasal 624 UU 1/2023 menetapkan Undang-Undang ini mulai berlaku setelah 3 (tiga) tahun terhitung sejak tanggal diundangkan (2 Januari 2023 -> 2 Januari 2026).",
             "keywords": ["Pasal 624", "2 Januari 2026", "3 (tiga) tahun"],
         },
+        {
+            "rule_id": "kuhp_pasal433_fitnah_aduan",
+            "topic": "Pasal 433-440 UU 1/2023 (Pencemaran & Delik Aduan)",
+            "stem": (
+                "Karyawan {org} di {city} merasa nama baiknya diserang melalui tulisan yang disebarkan oleh pihak luar, lalu {name} menanyakan sifat penuntutan Pasal 433-440 UU 1/2023. "
+                "Tindak pidana pencemaran dan fitnah terhadap orang perseorangan itu hanya dapat dituntut apabila..."
+            ),
+            "options": {
+                "A": "Terdapat pengaduan resmi dari pihak korban yang diserang kehormatannya karena merupakan delik aduan",
+                "B": "Penyidik langsung memproses tanpa memerlukan laporan dari korban bersangkutan",
+                "C": "Diajukan gugatan wanprestasi ke pengadilan hubungan industrial setempat",
+                "D": "Korban membayar jaminan pidana denda kategori IV terlebih dahulu",
+                "E": "Dilakukan pemutusan hubungan kerja sepihak oleh bagian SDM perusahaan",
+            },
+            "correct": "A",
+            "reason": "Pasal 440 UU 1/2023 menegaskan tindak pidana penghinaan dan pencemaran Pasal 433-439 hanya dapat dituntut atas pengaduan dari orang yang terkena tindak pidana (delik aduan).",
+            "keywords": ["Pasal 440", "delik aduan", "pengaduan"],
+        },
+        {
+            "rule_id": "kuhp_pasal81_denda_bayar",
+            "topic": "Pasal 81-82 UU 1/2023 (Pelaksanaan & Angsuran Pidana Denda)",
+            "stem": (
+                "Sesudah hakim menjatuhkan pidana denda terhadap {name} terkait pelanggaran usaha {org} di {city}, muncul kendala likuiditas pembayaran tunai seketika. "
+                "Berdasarkan Pasal 81 UU 1/2023, bila terpidana tidak langsung melunasi denda pada waktunya maka..."
+            ),
+            "options": {
+                "A": "Denda dapat dicicil sesuai jangka waktu putusan atau diambil dari penyitaan serta lelang kekayaan maupun pendapatan",
+                "B": "Terpidana otomatis dibebaskan dari segala utang perdata dan kewajiban hukum",
+                "C": "Hukuman berubah otomatis menjadi penyitaan paspor seumur hidup tanpa sidang",
+                "D": "Kewajiban denda dialihkan menjadi upah lembur wajib 1/173 sebulan penuh",
+                "E": "Denda dinaikkan seratus kali lipat melewati kategori VIII tanpa batas",
+            },
+            "correct": "A",
+            "reason": "Pasal 81-82 UU 1/2023 mengatur pidana denda dapat dibayar dengan cara mengangsur dan apabila tidak dibayar dalam jangka waktu yang ditentukan, kekayaan atau pendapatan terpidana dapat disita dan dilelang oleh jaksa.",
+            "keywords": ["Pasal 81", "mengangsur", "disita"],
+        },
     ],
     "validation": [
         {
@@ -857,6 +893,24 @@ LABOR_CONCEPT_RULES: dict[str, list[dict[str, object]]] = {
             "reason": "Pasal 40 ayat (4) PP 35/2021 merinci UPH meliputi cuti tahunan yang belum diambil/gugur, biaya/ongkos pulang pekerja dan keluarganya ke tempat diterima bekerja, serta hal-hal lain yang ditetapkan dalam PK/PP/PKB.",
             "keywords": ["cuti tahunan", "ongkos pulang", "40"],
         },
+        {
+            "rule_id": "lab_trn_up_cap8y",
+            "topic": "Pasal 40 ayat (2) PP 35/2021 (Plafon Maksimal Uang Pesangon)",
+            "stem": (
+                "Bagian keuangan {org} di {city} menyusun tabel perhitungan pesangon dasar bagi {name} sesuai Pasal 40 ayat (2) PP 35/2021. "
+                "Berapakah batas paling tinggi Uang Pesangon (UP) dasar sebelum dikalikan alasan PHK untuk pekerja dengan masa kerja 8 tahun atau lebih?"
+            ),
+            "options": {
+                "A": "Sembilan bulan gaji tetap",
+                "B": "Sepuluh bulan gaji tetap",
+                "C": "Dua belas bulan gaji tetap",
+                "D": "Enam bulan gaji tetap",
+                "E": "Lima belas bulan gaji tetap",
+            },
+            "correct": "A",
+            "reason": "Pasal 40 ayat (2) PP 35/2021 menetapkan besaran Uang Pesangon naik 1 bulan tiap tahun masa kerja dan mencapai plafon tertinggi 9 bulan upah bagi pekerja bermasa kerja 8 tahun atau lebih.",
+            "keywords": ["9 bulan upah", "Pasal 40", "8 tahun"],
+        },
     ],
     "validation": [
         {
@@ -878,7 +932,80 @@ LABOR_CONCEPT_RULES: dict[str, list[dict[str, object]]] = {
             "keywords": ["batal demi hukum", "masa percobaan", "PKWT"],
         },
     ],
-    "test": [],
+    "test": [
+        {
+            "rule_id": "lab_tst_upmk_cap24",
+            "topic": "Pasal 40 ayat (3) Aturan PHK PP No. 35 Th. 2021 (Plafon Tertinggi UPMK)",
+            "stem": (
+                "Karyawan senior {name} di {org} wilayah {city} telah mengabdi selama 27 tahun penuh tanpa putus sebelum mengalami pemutusan hubungan kerja. "
+                "Berdasarkan ketentuan tabel Uang Penghargaan Masa Kerja (UPMK) Pasal 40 ayat (3) Peraturan Pemerintah Nomor 35 Tahun 2021, jumlah bulan upah UPMK tertinggi bagi pengabdian 24 tahun ke atas ialah..."
+            ),
+            "options": {
+                "A": "10 bulan upah",
+                "B": "9 bulan upah",
+                "C": "12 bulan upah",
+                "D": "8 bulan upah",
+                "E": "14 bulan upah",
+            },
+            "correct": "A",
+            "reason": "Pasal 40 ayat (3) PP 35/2021 menetapkan UPMK tertinggi sebesar 10 bulan upah bagi pekerja dengan masa kerja 24 tahun atau lebih.",
+            "keywords": ["10 bulan upah", "24 tahun", "UPMK"],
+        },
+        {
+            "rule_id": "lab_tst_resign50",
+            "topic": "Pasal 50 PP 35/2021 (Hak Pekerja Mengundurkan Diri)",
+            "stem": (
+                "Pegawai PKWTT {name} di {org} ({city}) mengajukan pengunduran diri secara tertulis atas kemauan sendiri 30 hari sebelumnya tanpa kewajiban ikatan dinas. "
+                "Menurut Pasal 50 Peraturan Pemerintah Nomor 35 Tahun 2021, komponen hak yang diterima pekerja mengundurkan diri tersebut terbatas pada..."
+            ),
+            "options": {
+                "A": "Uang Penggantian Hak (UPH) ditambah uang pisah bila diatur dalam perjanjian kerja, peraturan perusahaan, atau PKB",
+                "B": "Dua kali Uang Pesangon penuh beserta satu kali Uang Penghargaan Masa Kerja",
+                "C": "Satu koma tujuh puluh lima kali Uang Pesangon layaknya batas usia pensiun",
+                "D": "Kompensasi PKWT dua belas kali gaji pokok termasuk tunjangan makan harian",
+                "E": "Bebas potongan pajak penghasilan beserta denda administrasi dua persen omzet",
+            },
+            "correct": "A",
+            "reason": "Pasal 50 PP 35/2021 menetapkan pekerja yang mengundurkan diri atas kemauan sendiri dan memenuhi syarat berhak atas UPH sesuai Pasal 40 ayat (4) serta uang pisah yang besarannya diatur dalam PK, PP, atau PKB (tanpa UP dan UPMK).",
+            "keywords": ["Pasal 50", "uang pisah", "UPH"],
+        },
+        {
+            "rule_id": "lab_tst_pkwt_early17",
+            "topic": "Pasal 17 PP 35/2021 (Pengakhiran Dini Kontrak PKWT)",
+            "stem": (
+                "Pihak manajemen {org} di {city} memutus kontrak PKWT dua tahun milik {name} tepat ketika kontrak baru berjalan sembilan bulan secara sepihak bukan karena kesalahan pekerja. "
+                "Mengacu Pasal 17 Peraturan Pemerintah Nomor 35 Tahun 2021 jo. Pasal 62 UU Ketenagakerjaan, kewajiban pengusaha meliputi..."
+            ),
+            "options": {
+                "A": "Membayar ganti rugi upah hingga akhir jangka waktu kontrak dan uang kompensasi dihitung atas masa kerja yang telah dijalani",
+                "B": "Hanya menyerahkan surat keterangan pengalaman kerja tanpa pembayaran apa pun",
+                "C": "Mengenakan sanksi denda kategori VIII kepada pekerja bersangkutan",
+                "D": "Menahan sisa upah sembilan bulan sampai putusan pidana kerja sosial terbit",
+                "E": "Membayar separuh upah lembur hari libur nasional sebanyak dua ratus empat puluh jam",
+            },
+            "correct": "A",
+            "reason": "Pasal 17 PP 35/2021 mewajibkan pengusaha tetap membayar uang kompensasi PKWT proporsional jangka waktu yang telah dilaksanakan di samping kewajiban ganti rugi sisa masa kontrak Pasal 62 UU 13/2003.",
+            "keywords": ["Pasal 17", "ganti rugi", "kompensasi"],
+        },
+        {
+            "rule_id": "lab_tst_efisiensi_ratio",
+            "topic": "Pasal 43 ayat (1) vs (2) PP 35/2021 (PHK Efisiensi)",
+            "stem": (
+                "Dalam rapat restrukturisasi {org} di {city}, penasihat {name} membandingkan PHK efisiensi karena perusahaan sudah merugi dengan PHK efisiensi untuk mencegah kerugian. "
+                "Perbedaan rasio Uang Pesangon (UP) kedua kondisi tersebut di dalam Pasal 43 Peraturan Pemerintah Nomor 35 Tahun 2021 ialah..."
+            ),
+            "options": {
+                "A": "0,5 kali UP apabila perusahaan sudah mengalami kerugian, sedangkan 1 kali UP apabila efisiensi dilakukan untuk mencegah kerugian",
+                "B": "2 kali UP apabila perusahaan merugi, sedangkan 0,25 kali UP untuk pencegahan kerugian",
+                "C": "Kedua kondisi tidak berhak memperoleh Uang Pesangon maupun UPMK sama sekali",
+                "D": "1,75 kali UP saat merugi dan 3 kali UP bila perusahaan masih mencatat laba bersih",
+                "E": "Hanya berupa kompensasi PKWT satu per dua belas gaji tanpa komponen pesangon",
+            },
+            "correct": "A",
+            "reason": "Pasal 43 ayat (1) PP 35/2021 memberi 0,5x UP + 1x UPMK + UPH jika PHK efisiensi akibat perusahaan mengalami kerugian, sementara Pasal 43 ayat (2) memberi 1x UP + 1x UPMK + UPH jika efisiensi untuk mencegah kerugian.",
+            "keywords": ["Pasal 43", "mencegah kerugian", "0,5"],
+        },
+    ],
 }
 
 # Disjoint fake-Pasal & phantom-statute pools per split

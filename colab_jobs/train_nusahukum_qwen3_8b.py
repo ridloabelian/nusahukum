@@ -573,7 +573,7 @@ def export_merged_and_lora_gguf(
             text=True,
             stdin=subprocess.DEVNULL,
             capture_output=True,
-            timeout=240,
+            timeout=420,
             check=True,
         )
         smoke_output = res.stdout.strip()
@@ -832,8 +832,13 @@ def run_pipeline(args: argparse.Namespace) -> None:
 
     # Untuned Base Model Baseline Evaluation (n=360 unseen)
     t_base = time.time()
+    test_file_sha256 = hashlib.sha256((bench_dir / "test.jsonl").read_bytes()).hexdigest()
     base_ckpt = ckpt_dir / "base_summary.json"
-    if base_ckpt.is_file() and (ckpt_dir / "base_preds.json").is_file():
+    if (
+        base_ckpt.is_file()
+        and (ckpt_dir / "base_preds.json").is_file()
+        and json.loads(base_ckpt.read_text(encoding="utf-8")).get("test_sha256") == test_file_sha256
+    ):
         base_summary = json.loads(base_ckpt.read_text(encoding="utf-8"))
         base_preds = json.loads((ckpt_dir / "base_preds.json").read_text(encoding="utf-8"))
     else:
@@ -847,6 +852,7 @@ def run_pipeline(args: argparse.Namespace) -> None:
                 ckpt_dir=ckpt_dir,
                 prefix="base",
             )
+        base_summary["test_sha256"] = test_file_sha256
         base_ckpt.write_text(json.dumps(base_summary, indent=2, ensure_ascii=False), encoding="utf-8")
         (ckpt_dir / "base_preds.json").write_text(json.dumps(base_preds, ensure_ascii=False), encoding="utf-8")
     base_elapsed = round(time.time() - t_base, 1)

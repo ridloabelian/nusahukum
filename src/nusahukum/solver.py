@@ -416,6 +416,10 @@ def verify_sample_proof(sample: dict[str, Any]) -> bool:
         res = compute_pph21_hpp_annual(int(spec["net_income"]), str(spec["ptkp_status"]))
         return gold == format_idr(res["annual_tax_idr"])
 
+    if kind == "pph23":
+        res = compute_pph23_withholding(int(spec["fee"]), int(spec.get("withholding_pct", 2)))
+        return gold == format_idr(res["tax_idr"])
+
     if kind == "combined_invoice_pph23":
         ppn_res = compute_pmk131_ppn([int(spec["dpp"])], [], [])
         pph_res = compute_pph23_withholding(int(spec["dpp"]), int(spec.get("withholding_pct", 2)))

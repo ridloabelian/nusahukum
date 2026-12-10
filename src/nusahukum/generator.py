@@ -73,11 +73,12 @@ def word_ngrams(text: str, n: int = 6) -> set[tuple[str, ...]]:
 
 def generate_nusahukum_bench(base_seed: int = 20261210) -> dict[str, list[dict[str, Any]]]:
     """Generate clean-room disjoint train (1800), validation (180), and test (360) legal benchmark splits."""
-    rng = random.Random(base_seed)
+    split_offsets = {"train": 0, "validation": 101, "test": 202}
     splits: dict[str, list[dict[str, Any]]] = {"train": [], "validation": [], "test": []}
     seen_hashes: set[str] = set()
 
     for split_name, per_domain in SPLIT_COUNTS_TARGET.items():
+        rng = random.Random(base_seed + split_offsets[split_name])
         rows: list[dict[str, Any]] = []
         for domain in ALL_DOMAINS:
             builder = _BUILDERS[domain]

@@ -246,27 +246,28 @@ def build_kuhp_2026_sample(split: str, idx: int, rng: random.Random) -> dict[str
         cap = compute_kuhp_fine_cap(cat)
         ans = format_idr(cap)
         if split == "train":
-            is_corp_tier = (idx % 3 == 0)
+            is_corp_tier = (idx % 2 == 0)
             if is_corp_tier:
                 cat = rng.choice([6, 7, 8])
                 cap = compute_kuhp_fine_cap(cat)
                 ans = format_idr(cap)
                 corp_desc = {
-                    6: "tindak pidana korporasi berancaman penjara maksimal 7 tahun (Pasal 121 ayat 1: minimal kategori VI)",
-                    7: "tindak pidana korporasi berancaman penjara di atas 7 sampai 15 tahun (Pasal 121 ayat 2: minimal kategori VII)",
-                    8: "tindak pidana korporasi berancaman penjara di atas 15 tahun (Pasal 121 ayat 2: kategori VIII)",
+                    6: "pidana korporasi berancaman penjara paling lama 7 tahun",
+                    7: "pidana korporasi berancaman penjara lebih dari 7 sampai 15 tahun",
+                    8: "pidana korporasi berancaman penjara di atas 15 tahun atau seumur hidup",
                 }[cat]
                 prompt = (
-                    f"Jaksa menuntut badan hukum {org} di {city} (direksi {name}) atas {corp_desc} menurut UU 1/2023. "
-                    f"Berapa batas maksimal denda kategori {roman[cat]} sesuai Pasal 79 jo. Pasal 121 dalam Rupiah?"
+                    f"Jaksa menuntut badan usaha {org} di {city} (pengurus {name}) atas {corp_desc} sesuai Pasal 79 jo. Pasal 121 UU 1/2023. "
+                    f"Berapakah batas angka pidana denda kategori {roman[cat]} dalam Rupiah?"
                 )
                 think = [
-                    f"Pasal 121 jo. Pasal 79 UU 1/2023 memakai standar kategori denda I..VIII (VI = Rp2 miliar, VII = Rp5 miliar, VIII = Rp50 miliar).",
-                    f"Untuk kategori {roman[cat]}, plafon denda = {ans}.",
+                    "Pasal 121 UU 1/2023 mengatur kategori denda korporasi: penjara <=7 thn minimal kategori VI, >7-15 thn minimal kategori VII, >15 thn/mati kategori VIII.",
+                    "Tabel Pasal 79 ayat (1) UU 1/2023: I=Rp1.000.000, II=Rp10.000.000, III=Rp50.000.000, IV=Rp200.000.000, V=Rp500.000.000, VI=Rp2.000.000.000, VII=Rp5.000.000.000, VIII=Rp50.000.000.000.",
+                    f"Untuk kategori {roman[cat]}, plafon pidana dendanya tepat {ans}.",
                 ]
                 steps = [
-                    f"Identifikasi plafon kategori {roman[cat]} berdasarkan Pasal 79 jo. Pasal 121 UU 1/2023.",
-                    f"Nominal batas pidana denda adalah {ans}.",
+                    f"Rujuk Pasal 121 dan tabel nilai kategori denda Pasal 79 UU 1/2023 untuk kategori {roman[cat]}.",
+                    f"Nominal plafon pidana denda adalah {ans}.",
                 ]
                 return {
                     "domain": "kuhp_nasional_2026",
@@ -284,7 +285,7 @@ def build_kuhp_2026_sample(split: str, idx: int, rng: random.Random) -> dict[str
                 f"sesuai Pasal 79 UU 1/2023. Berapa nilai maksimal denda kategori {roman[cat]} dalam Rupiah?"
             )
             think = [
-                "Pasal 79 ayat (1) UU 1/2023 menetapkan delapan kategori pidana denda: I (Rp1 jt), II (Rp10 jt), III (Rp50 jt), IV (Rp200 jt), V (Rp500 jt), VI (Rp2 miliar), VII (Rp5 miliar), VIII (Rp50 miliar).",
+                "Pasal 79 ayat (1) UU 1/2023 menetapkan delapan kategori denda: I (Rp1.000.000), II (Rp10.000.000), III (Rp50.000.000), IV (Rp200.000.000), V (Rp500.000.000), VI (Rp2.000.000.000), VII (Rp5.000.000.000), VIII (Rp50.000.000.000).",
                 f"Kategori {roman[cat]} setara dengan {ans}.",
             ]
             steps = [
@@ -466,7 +467,11 @@ def build_kuhp_2026_sample(split: str, idx: int, rng: random.Random) -> dict[str
     abroad = (idx % 2 == 1)
     exp_months = 9 if abroad else 6
     if split == "train":
-        loc_desc = "bertempat tinggal di luar negeri" if abroad else "bertempat tinggal di wilayah Indonesia"
+        loc_desc = (
+            rng.choice(["bertempat tinggal di luar negeri", "menetap di mancanegara", "bermukim di negara lain"])
+            if abroad
+            else rng.choice(["bertempat tinggal di tanah air", "berada di dalam negeri", "tinggal di Indonesia"])
+        )
         prompt = (
             f"{name} selaku korban delik aduan terkait mantan staf {org} ({city}) sedang {loc_desc} sejak mengetahui terjadinya tindak pidana. "
             f"Berdasarkan Pasal 25 UU 1/2023, berapa bulan tenggat maksimal pengajuan pengaduan terhitung sejak orang yang berhak mengadu mengetahui kejahatan?"
@@ -668,21 +673,51 @@ def build_anti_pasal_fiktif_sample(split: str, idx: int, rng: random.Random) -> 
 
     # Insufficient context traps (disjoint per split)
     if split == "train":
-        omzet = rng.randint(420, 480) * 1_000_000
-        prompt = (
-            f"Usaha {org} di {city} pimpinan {name} membukukan peredaran bruto setahun {format_idr(omzet)}, tanpa informasi apakah badan hukumnya berbentuk PT/CV atau Orang Pribadi "
-            f"dan tanpa keterangan skema PPh Final UMKM maupun tarif umum. Hitung angka pasti PPh terutang tahun ini!"
-        )
-        missing = ["status_wp_op_vs_badan", "skema_tarif"]
-        think = [
-            f"Diketahui omzet = {format_idr(omzet)}, tetapi status Wajib Pajak (Orang Pribadi memiliki batas bebas Rp500 juta pada PP 55/2022, sedangkan PT/CV dikenai 0,5% dari rupiah pertama) tidak disebutkan.",
-            "Selain itu, belum diketahui apakah memakai PPh Final UMKM atau tarif umum Pasal 17/22 atas laba bersih.",
-            "Karena parameter hukum penentu kosong, angka pajak pasti tidak boleh ditebak.",
-        ]
-        steps = [
-            "Identifikasi data kurang: status subjek pajak (WP Orang Pribadi vs WP Badan) serta pemilihan skema tarif PPh Final vs tarif umum berbasis laba bersih.",
-            "Tanpa kelengkapan fakta regulasi tersebut, nominal pajak pasti tidak dapat ditentukan.",
-        ]
+        abs_mode = idx % 3
+        if abs_mode == 0:
+            omzet = rng.randint(420, 480) * 1_000_000
+            prompt = (
+                f"Usaha {org} di {city} pimpinan {name} membukukan peredaran bruto setahun {format_idr(omzet)}, tanpa informasi apakah badan hukumnya berbentuk PT/CV atau Orang Pribadi "
+                f"dan tanpa keterangan skema PPh Final UMKM maupun tarif umum. Hitung angka pasti PPh terutang tahun ini!"
+            )
+            missing = ["status_wp_op_vs_badan", "skema_tarif"]
+            think = [
+                f"Diketahui omzet = {format_idr(omzet)}, tetapi status Wajib Pajak (Orang Pribadi memiliki batas bebas Rp500 juta pada PP 55/2022, sedangkan PT/CV dikenai 0,5% dari rupiah pertama) tidak disebutkan.",
+                "Selain itu, belum diketahui apakah memakai PPh Final UMKM atau tarif umum Pasal 17/22 atas laba bersih.",
+                "Karena parameter hukum penentu kosong, angka pajak pasti tidak boleh ditebak.",
+            ]
+            steps = [
+                "Identifikasi data kurang: status subjek pajak (WP Orang Pribadi vs WP Badan) serta pemilihan skema tarif PPh Final vs tarif umum berbasis laba bersih.",
+                "Tanpa kelengkapan fakta regulasi tersebut, nominal pajak pasti tidak dapat ditentukan.",
+            ]
+        elif abs_mode == 1:
+            prompt = (
+                f"Laporan insiden siber {org} di {city} yang ditangani {name} menyebut kebocoran data nasabah tanpa mencantumkan jam pasti diketahuinya insiden "
+                f"maupun angka total pendapatan tahunan perusahaan. Tetapkan jam tenggat wajib lapor serta nominal batas denda 2% Pasal 57 UU 27/2022!"
+            )
+            missing = ["waktu_deteksi_insiden", "pendapatan_tahunan"]
+            think = [
+                "Pasal 46 UU 27/2022 mensyaratkan jam diketahuinya kegagalan pelindungan data sebagai titik awal 3 x 24 jam, dan Pasal 57 mensyaratkan total pendapatan tahunan untuk menghitung plafon 2%.",
+                "Karena tanggal/jam awal serta pendapatan tahunan perusahaan tidak tersedia, baik tenggat persis maupun nominal denda Rp tidak dapat dihitung.",
+            ]
+            steps = [
+                "Data faktual krusial tidak lengkap: jam diketahuinya kebocoran dan nilai pendapatan tahunan tidak tercantum.",
+                "Oleh karena itu, angka pasti tidak dapat ditentukan tanpa data memadai.",
+            ]
+        else:
+            prompt = (
+                f"Berkas pengaduan {name} atas sengketa dengan mitra {org} di {city} meminta kepastian apakah gugatan atau tuntutan wanprestasi serta ganti rugi langsung sah dikabulkan pengadilan, "
+                f"namun dokumen tidak memuat bukti perjanjian tertulis, nilai kerugian nyata, maupun surat somasi lalai. Tetapkan secara pasti apakah gugatan dikabulkan atau ditolak!"
+            )
+            missing = ["bukti_perjanjian", "nilai_kerugian", "bukti_somasi"]
+            think = [
+                "Wanprestasi Pasal 1238/1243 KUHPerdata memerlukan kepastian adanya perjanjian sah, bentuk kelalaian atau somasi, serta pembuktian kerugian.",
+                "Berkas tidak menyediakan bukti perjanjian, kelalaian, maupun nilai kerugian sehingga putusan hukum pasti mustahil ditebak.",
+            ]
+            steps = [
+                "Fakta pembuktian perjanjian, peringatan lalai (somasi), dan rincian kerugian tidak dimuat dalam berkas.",
+                "Putusan pasti perkara tidak dapat ditentukan karena unsur faktual tidak mencukupi.",
+            ]
     elif split == "validation":
         wage = rng.randint(5, 10) * 1_000_000
         prompt = (
