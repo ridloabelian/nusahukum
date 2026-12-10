@@ -405,6 +405,42 @@ KUHP_RULES: dict[str, list[dict[str, object]]] = {
             "reason": "Pasal 120 UU 1/2023 merinci pidana tambahan bagi korporasi antara lain ganti rugi, pemulihan akibat pidana, penutupan sementara/seluruhnya, pembekuan kegiatan usaha, pencabutan izin, hingga pembubaran.",
             "keywords": ["Pasal 120", "korporasi", "izin"],
         },
+        {
+            "rule_id": "kuhp_pasal85_sosial",
+            "topic": "Pasal 85 UU 1/2023 (Pidana Kerja Sosial)",
+            "stem": (
+                "Untuk pelanggaran administratif di {city} oleh karyawan {org} bernama {name}, hakim mempertimbangkan pidana kerja sosial Pasal 85 UU 1/2023. "
+                "Syarat ancaman pidana serta rentang jam kerja sosial yang benar menurut pasal itu adalah..."
+            ),
+            "options": {
+                "A": "Ancaman penjara di bawah 5 tahun, vonis paling lama enam bulan maupun denda hingga kategori II, berdurasi 8 sampai 240 jam dan paling lama 8 jam sehari",
+                "B": "Ancaman penjara minimal 12 tahun dengan durasi kerja paksa 1.000 jam tanpa batas harian",
+                "C": "Berlaku khusus korporasi besar dengan kewajiban denda kategori VIII selama 10 tahun",
+                "D": "Hanya untuk tindak pidana makar dengan batas paling singkat 500 jam berturut-turut",
+                "E": "Wajib dilaksanakan minimal 16 jam per hari sepanjang 24 bulan tanpa jeda",
+            },
+            "correct": "A",
+            "reason": "Pasal 85 UU 1/2023 menetapkan pidana kerja sosial bagi ancaman penjara kurang dari 5 tahun (vonis <= 6 bulan atau denda maks kategori II), berdurasi 8 hingga 240 jam dan paling lama 8 jam per hari.",
+            "keywords": ["Pasal 85", "240 jam", "8 jam"],
+        },
+        {
+            "rule_id": "kuhp_pasal624_berlaku",
+            "topic": "Pasal 624 UU 1/2023 (Tanggal Berlaku Efektif)",
+            "stem": (
+                "Tim kepatuhan {org} di {city} bersama {name} menyusun jadwal sosialisasi UU 1/2023 yang diundangkan tanggal 2 Januari 2023. "
+                "Berdasarkan ketentuan penutup Pasal 624 UU 1/2023, waktu mulai berlakunya kitab tersebut yakni..."
+            ),
+            "options": {
+                "A": "Setelah 3 tahun sejak diundangkan yaitu 2 Januari 2026",
+                "B": "Langsung berlaku pada Januari 2023 tanpa masa transisi",
+                "C": "Setelah 5 tahun sejak pengesahan yakni Januari 2028",
+                "D": "Mulai berlaku serentak pada Oktober 2024 bersama UU PDP",
+                "E": "Menunggu terbitnya peraturan daerah di setiap kabupaten",
+            },
+            "correct": "A",
+            "reason": "Pasal 624 UU 1/2023 menetapkan Undang-Undang ini mulai berlaku setelah 3 (tiga) tahun terhitung sejak tanggal diundangkan (2 Januari 2023 -> 2 Januari 2026).",
+            "keywords": ["Pasal 624", "2 Januari 2026", "3 (tiga) tahun"],
+        },
     ],
     "validation": [
         {

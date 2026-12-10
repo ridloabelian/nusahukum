@@ -549,7 +549,7 @@ def export_merged_and_lora_gguf(
             "<|im_start|>user\n"
             "Perusahaan teknologi di Bekasi membukukan pendapatan tahunan Rp100.000.000.000 dan lalai melaporkan kebocoran data pribadi melampaui 3 x 24 jam. "
             "Hitung batas maksimum denda administratif 2% sesuai Pasal 57 Regulasi PDP No. 27/2022!<|im_end|>\n"
-            "<|im_start|>assistant\n<think>\n"
+            "<|im_start|>assistant\n"
         )
         smoke_cmd = [
             str(cli_bin),
@@ -558,7 +558,7 @@ def export_merged_and_lora_gguf(
             "-p",
             smoke_prompt,
             "-n",
-            "240",
+            "400",
             "--temp",
             "0.0",
         ]
@@ -576,7 +576,7 @@ def export_merged_and_lora_gguf(
             timeout=240,
             check=True,
         )
-        smoke_output = "<think>\n" + res.stdout.strip()
+        smoke_output = res.stdout.strip()
         print("[gguf_smoke] Output preview:\n" + smoke_output[:700], flush=True)
         (gguf_dir / "gguf_smoke_test.txt").write_text(smoke_output + "\n", encoding="utf-8")
 
@@ -768,7 +768,7 @@ def run_pipeline(args: argparse.Namespace) -> None:
     lora_cfg = LoraConfig(
         r=32,
         lora_alpha=64,
-        lora_dropout=0.05,
+        lora_dropout=0.1,
         bias="none",
         task_type="CAUSAL_LM",
         target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
@@ -856,7 +856,7 @@ def run_pipeline(args: argparse.Namespace) -> None:
     _set_train_mode(model)
     train_batches = build_bucketed_batches(train_ds, train_bs, tokenizer.pad_token_id, seed=args.seed, window_size=64)
     total_opt_steps = max(1, math.ceil(len(train_batches) / grad_accum) * args.epochs)
-    optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=args.lr, weight_decay=0.01)
+    optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=args.lr, weight_decay=0.02)
     scheduler = get_cosine_schedule_with_warmup(
         optimizer,
         num_warmup_steps=max(4, int(0.06 * total_opt_steps)),
@@ -1099,7 +1099,7 @@ def main() -> int:
     parser.add_argument("--gguf-dir", type=Path, default=Path("/content/nusahukum_out/out_nusahukum_gguf"))
     parser.add_argument("--work-root", type=Path, default=Path("/content/nusahukum_work"))
     parser.add_argument("--epochs", type=int, default=2)
-    parser.add_argument("--lr", type=float, default=1.5e-4)
+    parser.add_argument("--lr", type=float, default=7e-5)
     parser.add_argument("--eval-max-tokens", type=int, default=768)
     parser.add_argument("--seed", type=int, default=20261210)
     parser.add_argument("--upload-hf", action="store_true")

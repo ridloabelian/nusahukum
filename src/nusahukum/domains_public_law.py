@@ -206,7 +206,7 @@ def build_kuhp_2026_sample(split: str, idx: int, rng: random.Random) -> dict[str
     org = rng.choice(SPLIT_ORGS[split])
 
     if split == "train":
-        archetypes = ["kuhp_trn_rule", "kuhp_trn_fine_cat", "kuhp_trn_aduan_months"]
+        archetypes = ["kuhp_trn_rule", "kuhp_trn_fine_cat", "kuhp_trn_aduan_months", "kuhp_trn_social_hours"]
     elif split == "validation":
         archetypes = ["kuhp_val_rule", "kuhp_val_fine_cat"]
     else:
@@ -246,6 +246,39 @@ def build_kuhp_2026_sample(split: str, idx: int, rng: random.Random) -> dict[str
         cap = compute_kuhp_fine_cap(cat)
         ans = format_idr(cap)
         if split == "train":
+            is_corp_tier = (idx % 3 == 0)
+            if is_corp_tier:
+                cat = rng.choice([6, 7, 8])
+                cap = compute_kuhp_fine_cap(cat)
+                ans = format_idr(cap)
+                corp_desc = {
+                    6: "tindak pidana korporasi berancaman penjara maksimal 7 tahun (Pasal 121 ayat 1: minimal kategori VI)",
+                    7: "tindak pidana korporasi berancaman penjara di atas 7 sampai 15 tahun (Pasal 121 ayat 2: minimal kategori VII)",
+                    8: "tindak pidana korporasi berancaman penjara di atas 15 tahun (Pasal 121 ayat 2: kategori VIII)",
+                }[cat]
+                prompt = (
+                    f"Jaksa menuntut badan hukum {org} di {city} (direksi {name}) atas {corp_desc} menurut UU 1/2023. "
+                    f"Berapa batas maksimal denda kategori {roman[cat]} sesuai Pasal 79 jo. Pasal 121 dalam Rupiah?"
+                )
+                think = [
+                    f"Pasal 121 jo. Pasal 79 UU 1/2023 memakai standar kategori denda I..VIII (VI = Rp2 miliar, VII = Rp5 miliar, VIII = Rp50 miliar).",
+                    f"Untuk kategori {roman[cat]}, plafon denda = {ans}.",
+                ]
+                steps = [
+                    f"Identifikasi plafon kategori {roman[cat]} berdasarkan Pasal 79 jo. Pasal 121 UU 1/2023.",
+                    f"Nominal batas pidana denda adalah {ans}.",
+                ]
+                return {
+                    "domain": "kuhp_nasional_2026",
+                    "archetype": arch_type,
+                    "entities": [name, city, org],
+                    "question": prompt,
+                    "answer_type": "idr",
+                    "gold_answer": ans,
+                    "rubric_keywords": ["Pasal 79", roman[cat], ans],
+                    "response": format_legal_response(think, steps, ans),
+                    "proof_spec": {"kind": "kuhp_fine", "category": cat, "is_corporate": True, "multiplier": 1},
+                }
             prompt = (
                 f"Dalam perkara di {city} yang melibatkan {name} pada sengketa usaha {org}, pasal dakwaan mencantumkan ancaman pidana denda paling banyak kategori {roman[cat]} "
                 f"sesuai Pasal 79 UU 1/2023. Berapa nilai maksimal denda kategori {roman[cat]} dalam Rupiah?"
@@ -329,6 +362,62 @@ def build_kuhp_2026_sample(split: str, idx: int, rng: random.Random) -> dict[str
             "rubric_keywords": ["Pasal 79", roman[cat_t], ans_t],
             "response": format_legal_response(think, steps, ans_t),
             "proof_spec": {"kind": "kuhp_fine", "category": cat_t, "is_corporate": True, "multiplier": 1},
+        }
+
+    if arch_type == "kuhp_trn_social_hours":
+        sub = idx % 3
+        if sub == 0:
+            exp_int = 240
+            prompt = (
+                f"Terpidana {name} eks karyawan {org} di {city} menjalani sanksi pidana kerja sosial menurut Pasal 85 ayat (4) UU 1/2023. "
+                f"Berapa jam batas durasi maksimal pidana kerja sosial yang diperbolehkan?"
+            )
+            think = [
+                "Pasal 85 ayat (4) UU 1/2023 menetapkan pidana kerja sosial paling singkat 8 jam dan paling lama 240 jam.",
+                "Jadi batas durasi maksimalnya adalah 240 jam.",
+            ]
+            steps = [
+                "Rujuk Pasal 85 ayat (4) UU 1/2023 (durasi kerja sosial 8 sampai 240 jam).",
+                "Batas maksimal adalah 240 jam.",
+            ]
+        elif sub == 1:
+            exp_int = 8
+            prompt = (
+                f"Balai pemasyarakatan di {city} menyusun agenda harian pidana kerja sosial bagi {name} (mantan staf {org}) merujuk Pasal 85 ayat (3) UU 1/2023. "
+                f"Berapa jam batas harian maksimum pelaksanaan sanksi kerja sosial per hari?"
+            )
+            think = [
+                "Pasal 85 ayat (3) UU 1/2023 mengatur pidana kerja sosial dilaksanakan paling lama 8 jam dalam 1 hari.",
+                "Maka batas harian maksimumnya adalah 8 jam.",
+            ]
+            steps = [
+                "Terapkan Pasal 85 ayat (3) UU 1/2023 tentang batas jam kerja sosial harian.",
+                "Batas maksimum per hari adalah 8 jam.",
+            ]
+        else:
+            exp_int = 6
+            prompt = (
+                f"Putusan hakim di {city} mengizinkan {name} (bekas pegawai {org}) mengangsur jam kerja sosial sesuai Pasal 85 ayat (3) UU 1/2023. "
+                f"Berapa bulan rentang paling lama pengangsuran kerja sosial tersebut?"
+            )
+            think = [
+                "Pasal 85 ayat (3) UU 1/2023 menyatakan pidana kerja sosial dapat diangsur dalam waktu paling lama 6 bulan.",
+                "Maka batas pengangsuran adalah 6 bulan.",
+            ]
+            steps = [
+                "Rujuk Pasal 85 ayat (3) UU 1/2023 tentang batas pengangsuran maksimal.",
+                "Batas pengangsuran paling lama adalah 6 bulan.",
+            ]
+        return {
+            "domain": "kuhp_nasional_2026",
+            "archetype": arch_type,
+            "entities": [name, city, org],
+            "question": prompt,
+            "answer_type": "number",
+            "gold_answer": str(exp_int),
+            "rubric_keywords": ["Pasal 85", str(exp_int), "kerja sosial"],
+            "response": format_legal_response(think, steps, str(exp_int)),
+            "proof_spec": {"kind": "int_rule", "expected_int": exp_int},
         }
 
     if arch_type == "kuhp_tst_social_cap":

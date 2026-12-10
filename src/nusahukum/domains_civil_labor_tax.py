@@ -41,8 +41,10 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
     if split == "train":
         archetypes = [
             "lab_trn_severance_1x_05x",
+            "lab_trn_severance_pensiun_death_uph",
             "lab_trn_pkwt_comp",
-            "lab_trn_overtime_weekday",
+            "lab_trn_pkwt_nonfixed",
+            "lab_trn_overtime_all",
             "lab_trn_concept_mc",
         ]
     elif split == "validation":
@@ -82,7 +84,13 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
             "proof_spec": {"kind": "option_rule", "correct_option": corr},
         }
 
-    if arch in {"lab_trn_severance_1x_05x", "lab_val_pension_175", "lab_tst_full_severance_uph", "lab_tst_death_or_sick_2x"}:
+    if arch in {
+        "lab_trn_severance_1x_05x",
+        "lab_trn_severance_pensiun_death_uph",
+        "lab_val_pension_175",
+        "lab_tst_full_severance_uph",
+        "lab_tst_death_or_sick_2x",
+    }:
         # Wage multiple of 100 guarantees exact integer for 0.5x, 1.0x, 1.75x, 2.0x AND /25 leave days!
         wage = rng.choice([4_000_000, 5_000_000, 6_000_000, 8_000_000, 10_000_000, 12_000_000])
         years = rng.choice([2, 4, 6, 8, 10, 13, 16, 22, 25])
@@ -105,15 +113,50 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
             )
             ans = format_idr(res[field])
             think = [
-                f"Berdasarkan Pasal 40 ayat (2) PP 35/2021, masa kerja {years} tahun mendapat {res['up_months']} bulan Uang Pesangon (UP).",
-                f"Berdasarkan Pasal 40 ayat (3) PP 35/2021, masa kerja {years} tahun mendapat {res['upmk_months']} bulan UPMK (perhatikan >=24 thn langsung 10 bulan).",
-                f"Pengali alasan PHK ({res['basis']}): UP x {res['up_mult']} = {res['up_idr']}, UPMK x {res['upmk_mult']} = {res['upmk_idr']}.",
-                f"Total hak = {res['total_idr']} ({ans}).",
+                f"Tabel Pasal 40 ayat (2) PP 35/2021: masa kerja {years} tahun mendapat Uang Pesangon (UP) = {res['up_months']} bulan upah.",
+                f"Tabel Pasal 40 ayat (3) PP 35/2021: Uang Penghargaan Masa Kerja (UPMK) untuk <3 thn=0, 3-5=2, 6-8=3, 9-11=4, 12-14=5, 15-17=6, 18-20=7, 21-23=8, >=24=10 bulan. Jadi untuk {years} tahun, UPMK = {res['upmk_months']} bulan upah.",
+                f"Pengali alasan PHK ({res['basis']}): UP = {res['up_mult']} x {res['up_months']} x {wage} = {res['up_idr']}; UPMK = {res['upmk_mult']} x {res['upmk_months']} x {wage} = {res['upmk_idr']}.",
+                f"Total hak = {res['up_idr']} + {res['upmk_idr']} = {res['total_idr']} ({ans}).",
             ]
             steps = [
                 f"Tentukan komponen masa kerja {years} tahun: UP = {res['up_months']} bulan upah; UPMK = {res['upmk_months']} bulan upah.",
                 f"Terapkan pengali {res['basis']}: UP = {format_idr(res['up_idr'])} dan UPMK = {format_idr(res['upmk_idr'])}.",
                 f"Total hak yang wajib dibayarkan = {ans}.",
+            ]
+        elif arch == "lab_trn_severance_pensiun_death_uph":
+            reason = rng.choice(["pensiun", "meninggal_dunia", "sakit_berkepanjangan", "efisiensi_non_rugi"])
+            with_uph = (idx % 2 == 0)
+            leave_days = rng.choice([5, 10]) if with_uph else 0
+            repat = rng.choice([1_000_000, 2_000_000]) if with_uph else 0
+            field = "total_idr"
+            res = compute_severance_pp35(wage, years, reason, leave_days, repat)
+            reason_desc = {
+                "pensiun": "memasuki usia pensiun (Pasal 56 PP 35/2021: 1,75x UP + 1x UPMK + UPH)",
+                "meninggal_dunia": "pekerja meninggal dunia sehingga ahli waris berhak atas Pasal 57 PP 35/2021 (2x UP + 1x UPMK + UPH)",
+                "sakit_berkepanjangan": "sakit berkepanjangan melebihi 12 bulan sesuai Pasal 55 PP 35/2021 (2x UP + 1x UPMK + UPH)",
+                "efisiensi_non_rugi": "efisiensi pencegahan kerugian menurut Pasal 43 ayat (2) PP 35/2021 (1x UP + 1x UPMK + UPH)",
+            }[reason]
+            uph_txt = (
+                f"Pekerja juga punya {leave_days} hari cuti tahunan belum diambil (proporsional hari/25 x upah bulanan) serta ongkos pulang {format_idr(repat)}."
+                if with_uph
+                else "Komponen cuti tersisa dan biaya pemulangan bernilai nol."
+            )
+            prompt = (
+                f"Staf {name} bekerja di {org} ({city}) selama {years} tahun bergaji tetap {format_idr(wage)} dan diakhiri hubungannya karena {reason_desc}. "
+                f"{uph_txt} Hitung total seluruh hak UP, UPMK, dan UPH dalam Rupiah!"
+            )
+            ans = format_idr(res[field])
+            think = [
+                f"Pasal 40 ayat (2)-(3) PP 35/2021 untuk {years} tahun: UP dasar = {res['up_months']} bulan upah; Uang Penghargaan Masa Kerja (UPMK) = {res['upmk_months']} bulan upah.",
+                f"Alasan {res['basis']}: pengali UP = {res['up_mult']} dan UPMK = {res['upmk_mult']}.",
+                f"UP = {res['up_idr']}; UPMK = {res['upmk_idr']}.",
+                f"UPH Pasal 40 ayat (4) = ({leave_days}/25) x {wage} + {repat} = {res['leave_uph_idr']} + {repat} = {res['uph_idr']}.",
+                f"Total akhir = {res['up_idr']} + {res['upmk_idr']} + {res['uph_idr']} = {res['total_idr']} ({ans}).",
+            ]
+            steps = [
+                f"Hitung UP ({format_idr(res['up_idr'])}) dan UPMK ({format_idr(res['upmk_idr'])}) menurut {res['basis']}.",
+                f"Tambahkan UPH cuti ({format_idr(res['leave_uph_idr'])}) dan biaya pulang ({format_idr(repat)}) = {format_idr(res['uph_idr'])}.",
+                f"Total hak keseluruhan = {ans}.",
             ]
         elif arch == "lab_val_pension_175":
             reason = "pensiun"
@@ -210,7 +253,7 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
             },
         }
 
-    if arch in {"lab_trn_pkwt_comp", "lab_tst_pkwt_nonfixed_trap"}:
+    if arch in {"lab_trn_pkwt_comp", "lab_trn_pkwt_nonfixed", "lab_tst_pkwt_nonfixed_trap"}:
         # Multiples of 120,000 ensure (months/12) * wage is always exact integer for any month 1..36
         base_wage = rng.choice([3_600_000, 4_800_000, 6_000_000, 7_200_000])
         fixed_allow = rng.choice([600_000, 1_200_000, 1_800_000])
@@ -233,6 +276,21 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
             steps = [
                 f"Jumlahkan upah tetap bulanan: {format_idr(base_wage)} + {format_idr(fixed_allow)} = {format_idr(res['fixed_wage_idr'])}.",
                 f"Hitung ({months}/12) × {format_idr(res['fixed_wage_idr'])} = {ans}.",
+            ]
+        elif arch == "lab_trn_pkwt_nonfixed":
+            prompt = (
+                f"Pegawai PKWT {name} di {org} ({city}) mengakhiri masa kontrak {months} bulan dengan rincian upah pokok sebesar {format_idr(base_wage)}, "
+                f"komponen tunjangan tetap sebesar {format_idr(fixed_allow)}, plus tunjangan makan dan transport tidak tetap berdasarkan absensi harian {format_idr(non_fixed)}. "
+                f"Sesuai Pasal 16 ayat (2) PP 35/2021, hitung uang kompensasi akhir kontraknya!"
+            )
+            think = [
+                "Pasal 16 ayat (2) PP 35/2021 mengatur upah perhitungan kompensasi PKWT hanyalah upah pokok ditambah tunjangan tetap; tunjangan tidak tetap (kehadiran/transport/makan) dikeluarkan.",
+                f"Upah tetap = {base_wage} + {fixed_allow} = {res['fixed_wage_idr']} (abaikan {non_fixed}).",
+                f"Uang kompensasi = ({months}/12) x {res['fixed_wage_idr']} = {res['compensation_idr']} ({ans}).",
+            ]
+            steps = [
+                f"Keluarkan tunjangan tidak tetap ({format_idr(non_fixed)}) berdasarkan Pasal 16 ayat (2) PP 35/2021 sehingga upah dasar = {format_idr(res['fixed_wage_idr'])}.",
+                f"Kalikan ({months}/12) dengan {format_idr(res['fixed_wage_idr'])} = {ans}.",
             ]
         else:
             prompt = (
@@ -269,26 +327,69 @@ def build_labor_sample(split: str, idx: int, rng: random.Random) -> dict[str, An
     # Overtime (1/173 exact multiples!)
     unit_hour = rng.choice([30_000, 40_000, 50_000, 60_000])
     wage = 173 * unit_hour
-    if arch == "lab_trn_overtime_weekday":
-        wd_hours = [rng.choice([2, 3, 4])]
-        hl_hours: list[int] = []
-        res = compute_overtime_pp35(wage, wd_hours, hl_hours)
-        ans = format_idr(res["total_overtime_idr"])
-        h = wd_hours[0]
-        prompt = (
-            f"Pegawai {name} di {org} ({city}) menerima upah sebulan {format_idr(wage)} dan melaksanakan kerja lembur selama {h} jam pada satu hari kerja biasa. "
-            f"Dengan rumus upah sejam 1/173 x upah sebulan (Pasal 31-32 PP 35/2021), hitung total upah lembur yang wajib dibayar!"
-        )
-        think = [
-            f"Upah sejam = {wage} / 173 = {unit_hour}.",
-            f"Pasal 31 ayat (1) huruf a PP 35/2021 (hari kerja): jam ke-1 = 1,5x; {h - 1} jam berikutnya = 2x.",
-            f"Total pengali = 1,5 + 2*({h - 1}) = {res['total_multiplier']} kali upah sejam.",
-            f"Upah lembur = {res['total_multiplier']} * {unit_hour} = {res['total_overtime_idr']} ({ans}).",
-        ]
-        steps = [
-            f"Hitung upah sejam = {format_idr(wage)} / 173 = {format_idr(unit_hour)}.",
-            f"Terapkan tarif lembur hari kerja (jam 1 = 1,5×; sisa = 2×) total faktor {res['total_multiplier']} = {ans}.",
-        ]
+    if arch == "lab_trn_overtime_all":
+        mode_ot = idx % 3
+        if mode_ot == 0:
+            wd_hours = [rng.choice([2, 3, 4])]
+            hl_hours: list[int] = []
+            res = compute_overtime_pp35(wage, wd_hours, hl_hours)
+            ans = format_idr(res["total_overtime_idr"])
+            h = wd_hours[0]
+            prompt = (
+                f"Pegawai {name} di {org} ({city}) menerima upah sebulan {format_idr(wage)} dan melaksanakan kerja lembur selama {h} jam pada satu hari kerja biasa. "
+                f"Dengan rumus upah sejam 1/173 x upah sebulan (Pasal 31-32 PP 35/2021), hitung total upah lembur yang wajib dibayar!"
+            )
+            think = [
+                f"Upah sejam = {wage} / 173 = {unit_hour}.",
+                f"Pasal 31 ayat (1) huruf a PP 35/2021 (hari kerja): jam ke-1 = 1,5x; {h - 1} jam berikutnya = 2x.",
+                f"Total pengali = 1,5 + 2*({h - 1}) = {res['total_multiplier']} kali upah sejam.",
+                f"Upah lembur = {res['total_multiplier']} * {unit_hour} = {res['total_overtime_idr']} ({ans}).",
+            ]
+            steps = [
+                f"Hitung upah sejam = {format_idr(wage)} / 173 = {format_idr(unit_hour)}.",
+                f"Terapkan tarif lembur hari kerja (jam 1 = 1,5×; sisa = 2×) total faktor {res['total_multiplier']} = {ans}.",
+            ]
+        elif mode_ot == 1:
+            wd_hours = []
+            hl_hours = [rng.choice([8, 9, 10])]
+            res = compute_overtime_pp35(wage, wd_hours, hl_hours)
+            ans = format_idr(res["total_overtime_idr"])
+            h = hl_hours[0]
+            prompt = (
+                f"Perusahaan {org} di {city} (sistem 5 hari kerja) menugaskan {name} bergaji bulanan {format_idr(wage)} lembur penuh {h} jam saat hari libur nasional. "
+                f"Menggunakan rumus upah sejam 1/173 serta aturan hari libur Pasal 31(1)(c) PP 35/2021, berapa total upah lembur tersebut?"
+            )
+            think = [
+                f"Upah sejam = {wage} / 173 = {unit_hour}.",
+                f"Pasal 31 ayat (1) huruf c PP 35/2021 (5 hari kerja hari libur): jam ke-1 s.d. 8 = 2x per jam; jam ke-9 = 3x; jam ke-10 s.d. 12 = 4x.",
+                f"Untuk {h} jam libur, total pengali = {res['total_multiplier']} x {unit_hour} = {res['total_overtime_idr']} ({ans}).",
+            ]
+            steps = [
+                f"Hitung upah sejam = {format_idr(wage)} / 173 = {format_idr(unit_hour)}.",
+                f"Hitung bobot jam libur 5 hari kerja ({res['total_multiplier']}×) menghasilkan upah lembur = {ans}.",
+            ]
+        else:
+            wd_h = rng.choice([2, 3, 4])
+            hl_h = rng.choice([8, 9, 10])
+            wd_hours = [wd_h]
+            hl_hours = [hl_h]
+            res = compute_overtime_pp35(wage, wd_hours, hl_hours)
+            ans = format_idr(res["total_overtime_idr"])
+            prompt = (
+                f"Staf {name} pada {org} ({city}, pola 5 hari kerja) berupah {format_idr(wage)} melakukan lembur {wd_h} jam pada hari kerja biasa "
+                f"plus {hl_h} jam pada hari libur nasional dalam minggu tersebut. Berdasarkan Pasal 31-32 PP 35/2021, hitung total upah lemburnya!"
+            )
+            think = [
+                f"Upah sejam = {wage} / 173 = {unit_hour}.",
+                f"Hari kerja ({wd_h} jam): jam 1 = 1,5x + ({wd_h - 1}) jam x 2 = {Fraction(3, 2) + 2 * (wd_h - 1)}x.",
+                f"Hari libur 5 hari kerja ({hl_h} jam): jam 1-8 = 2x/jam (=16x){' + jam 9 (3x)' if hl_h >= 9 else ''}{' + jam 10 (4x)' if hl_h >= 10 else ''}.",
+                f"Total pengali gabungan = {res['total_multiplier']} x {unit_hour} = {res['total_overtime_idr']} ({ans}).",
+            ]
+            steps = [
+                f"Tentukan upah sejam = {format_idr(wage)} / 173 = {format_idr(unit_hour)}.",
+                f"Jumlahkan faktor lembur hari kerja ({wd_h} jam) dan hari libur ({hl_h} jam) = {res['total_multiplier']}×.",
+                f"Total upah lembur minggu ini = {ans}.",
+            ]
     elif arch == "lab_val_holiday_overtime":
         wd_hours = []
         hl_hours = [rng.choice([8, 9, 10])]
@@ -356,7 +457,14 @@ def build_tax_sample(split: str, idx: int, rng: random.Random) -> dict[str, Any]
     org = rng.choice(SPLIT_ORGS[split])
 
     if split == "train":
-        archetypes = ["tax_trn_umkm_op", "tax_trn_umkm_badan", "tax_trn_pmk131_nonmewah", "tax_trn_pph21_hpp", "tax_trn_pph23"]
+        archetypes = [
+            "tax_trn_umkm_op",
+            "tax_trn_umkm_badan",
+            "tax_trn_pmk131_mixed",
+            "tax_trn_pph21_hpp",
+            "tax_trn_pph23",
+            "tax_trn_invoice_ppn_pph23",
+        ]
     elif split == "validation":
         archetypes = ["tax_val_umkm_below500", "tax_val_pmk131_luxury"]
     else:
@@ -456,25 +564,34 @@ def build_tax_sample(split: str, idx: int, rng: random.Random) -> dict[str, Any]
             "proof_spec": {"kind": "umkm_pph", "revenues": revs, "is_op": is_op},
         }
 
-    if arch in {"tax_trn_pmk131_nonmewah", "tax_val_pmk131_luxury", "tax_tst_pmk131_mixed"}:
-        if arch == "tax_trn_pmk131_nonmewah":
-            non_mewah = [rng.choice([10, 20, 30, 50, 80]) * 1_000_000]
-            mewah: list[int] = []
-            bebas: list[int] = []
-            field = "total_ppn"
+    if arch in {"tax_trn_pmk131_mixed", "tax_val_pmk131_luxury", "tax_tst_pmk131_mixed"}:
+        if arch == "tax_trn_pmk131_mixed":
+            non_mewah = [rng.choice([10, 20, 30, 50]) * 1_000_000]
+            has_lux = (idx % 2 == 0)
+            mewah = [rng.choice([40, 60, 80]) * 1_000_000] if has_lux else []
+            bebas = [rng.choice([5, 10]) * 1_000_000] if has_lux else []
+            ask_tot = (idx % 4 == 0)
+            field = "total_tagihan" if ask_tot else "total_ppn"
             res = compute_pmk131_ppn(non_mewah, mewah, bebas)
             ans = format_idr(res[field])
-            prompt = (
-                f"{org} di {city} menjual perangkat komputer kantor (BKP non-mewah) kepada {name} senilai harga jual {format_idr(non_mewah[0])}. "
-                f"Menggunakan rumus DPP Nilai Lain 11/12 dengan tarif 12% sesuai PMK 131/2024, hitung PPN terutang!"
-            )
+            if has_lux:
+                q_part = "total tagihan akhir beserta PPN" if ask_tot else "total seluruh PPN terutang"
+                prompt = (
+                    f"{org} di {city} menerbitkan transaksi ke {name}: barang umum non-mewah senilai {format_idr(non_mewah[0])}, unit barang kena PPnBM mewah seharga {format_idr(mewah[0])}, dan bahan pangan beras bebas PPN {format_idr(bebas[0])}. "
+                    f"Sesuai PMK 131/2024 (non-mewah DPP 11/12 sehingga efektif 11%; mewah tarif penuh 12%; pokok 0%), hitung {q_part}!"
+                )
+            else:
+                prompt = (
+                    f"{org} di {city} menjual perangkat komputer kantor (BKP non-mewah) kepada {name} senilai harga jual {format_idr(non_mewah[0])}. "
+                    f"Menggunakan rumus DPP Nilai Lain 11/12 dengan tarif 12% sesuai PMK 131/2024, hitung PPN terutang!"
+                )
             think = [
-                "PMK 131/2024 menetapkan PPN BKP non-mewah = 12% x (11/12 x Harga Jual) = 11% x Harga Jual.",
-                f"PPN = 11% x {non_mewah[0]} = {res['total_ppn']} ({ans}).",
+                f"PMK 131/2024 membedakan BKP non-mewah (PPN = 12% x 11/12 = 11% x {non_mewah[0]} = {res['ppn_non_mewah']}) dengan barang mewah PPnBM (PPN penuh 12% x {res['dpp_mewah']} = {res['ppn_mewah']}) serta barang pokok bebas PPN (Rp0).",
+                f"Total PPN = {res['ppn_non_mewah']} + {res['ppn_mewah']} = {res['total_ppn']}; Total tagihan = {res['total_tagihan']}.",
             ]
             steps = [
-                f"Hitung DPP Nilai Lain 11/12 × {format_idr(non_mewah[0])} lalu kalikan 12% (tarif efektif 11%).",
-                f"PPN terutang adalah {ans}.",
+                f"Hitung PPN BKP non-mewah (efektif 11%) = {format_idr(res['ppn_non_mewah'])} dan PPN mewah (12%) = {format_idr(res['ppn_mewah'])}.",
+                f"Hasil perhitungan sesuai PMK 131/2024 adalah {ans}.",
             ]
         elif arch == "tax_val_pmk131_luxury":
             non_mewah = []
@@ -538,11 +655,11 @@ def build_tax_sample(split: str, idx: int, rng: random.Random) -> dict[str, Any]
 
     if arch in {"tax_trn_pph21_hpp", "tax_tst_pph21_multibracket"}:
         if arch == "tax_trn_pph21_hpp":
-            ptkp_st = rng.choice(["TK/0", "K/0", "K/1"])
-            net_inc = rng.choice([100, 120, 150, 200]) * 1_000_000
+            ptkp_st = rng.choice(["TK/0", "TK/1", "K/0", "K/1", "K/2", "K/3"])
+            net_inc = rng.choice([120, 180, 260, 350, 410]) * 1_000_000
             prompt = (
                 f"Pegawai tetap {name} di {org} ({city}) berstatus {ptkp_st} dengan penghasilan neto setahun {format_idr(net_inc)}. "
-                f"Memakai tarif progresif Pasal 17 UU HPP (5% sampai Rp60 juta, 15% di atas Rp60 juta sampai Rp250 juta), hitung PPh Orang Pribadi terutang setahun!"
+                f"Memakai PTKP resmi (TK/0=54jt, +4,5jt kawin, +4,5jt per tanggungan maks 3) dan lapisan Pasal 17 UU HPP (5% s.d. 60jt, 15% >60-250jt, 25% >250-500jt), hitung PPh Orang Pribadi terutang setahun!"
             )
         else:
             ptkp_st = rng.choice(["K/2", "K/3", "TK/1"])
@@ -600,6 +717,37 @@ def build_tax_sample(split: str, idx: int, rng: random.Random) -> dict[str, Any]
             "rubric_keywords": ["Pasal 23", "2%", ans],
             "response": format_legal_response(think, steps, ans),
             "proof_spec": {"kind": "combined_invoice_pph23", "dpp": fee, "withholding_pct": 2} if False else {"kind": "int_rule", "expected_int": res["tax_idr"]} if False else {"kind": "pdp_fine", "revenue": fee},  # wait: keep exact dedicated proof kind!
+        }
+
+    if arch == "tax_trn_invoice_ppn_pph23":
+        dpp = rng.choice([20, 40, 60, 80, 120]) * 1_000_000
+        ppn_res = compute_pmk131_ppn([dpp], [], [])
+        pph_res = compute_pph23_withholding(dpp, 2)
+        net_pay = dpp + ppn_res["total_ppn"] - pph_res["tax_idr"]
+        ans = format_idr(net_pay)
+        prompt = (
+            f"{org} di {city} membayar tagihan jasa konsultan PKP ber-NPWP milik {name} dengan nilai kontrak bruto {format_idr(dpp)}, "
+            f"ditambah PPN 11% PMK 131/2024 dan dipotong PPh 23 tarif dua persen atas nilai kontrak tersebut. Berapa kas neto yang dibayarkan ke vendor?"
+        )
+        think = [
+            f"DPP jasa = {dpp}. PPN PMK 131/2024 (11%) = {ppn_res['total_ppn']}.",
+            f"Potongan PPh Pasal 23 (2% dari DPP) = {pph_res['tax_idr']}.",
+            f"Kas neto = {dpp} + {ppn_res['total_ppn']} - {pph_res['tax_idr']} = {net_pay} ({ans}).",
+        ]
+        steps = [
+            f"Tambahkan PPN 11% ({format_idr(ppn_res['total_ppn'])}) dan kurangi PPh 23 2% ({format_idr(pph_res['tax_idr'])}) terhadap DPP {format_idr(dpp)}.",
+            f"Kas neto yang diterima vendor adalah {ans}.",
+        ]
+        return {
+            "domain": "perpajakan_regulasi",
+            "archetype": arch,
+            "entities": [name, city, org],
+            "question": prompt,
+            "answer_type": "idr",
+            "gold_answer": ans,
+            "rubric_keywords": ["131/2024", "Pasal 23", ans],
+            "response": format_legal_response(think, steps, ans),
+            "proof_spec": {"kind": "combined_invoice_pph23", "dpp": dpp, "withholding_pct": 2},
         }
 
     # tax_tst_invoice_ppn_pph23: gross dpp + 11% PPN (PMK 131/2024) - 2% PPh 23 withholding = net cash transferred!
