@@ -22,160 +22,160 @@
     "lr": 0.00013,
     "lora_r": 32,
     "lora_alpha": 64,
-    "val_loss": 0.811,
-    "train_seconds": 4321.6
+    "val_loss": 0.7944,
+    "train_seconds": 4367.9
   },
   "eval_seconds": {
-    "base": 1791.2,
-    "finetuned": 1296.7
+    "base": 2455.2,
+    "finetuned": 1432.0
   },
   "base": {
     "overall": {
       "count": 360,
-      "exact_answer_acc": 0.2333,
-      "format_tag_compliance": 0.2611,
+      "exact_answer_acc": 0.375,
+      "format_tag_compliance": 0.4667,
       "indonesian_purity_rate": 0.0,
-      "non_english_drift_rate": 0.4194,
-      "disclaimer_rate": 0.1139,
-      "rubric_step_completeness": 0.2963,
-      "abstention_acc": 0.45,
-      "fake_pasal_rejection_acc": 0.2667,
-      "false_abstention_rate": 0.025
+      "non_english_drift_rate": 0.625,
+      "disclaimer_rate": 0.3528,
+      "rubric_step_completeness": 0.4896,
+      "abstention_acc": 0.7667,
+      "fake_pasal_rejection_acc": 0.7111,
+      "false_abstention_rate": 0.0722
     },
     "per_domain": {
       "anti_pasal_fiktif_abstention": {
         "count": 60,
-        "exact_answer_acc": 0.45,
-        "format_tag_compliance": 0.4667,
+        "exact_answer_acc": 0.7667,
+        "format_tag_compliance": 0.7333,
         "indonesian_purity_rate": 0.0,
-        "non_english_drift_rate": 0.8833,
-        "disclaimer_rate": 0.1833,
-        "rubric_step_completeness": 0.5405,
-        "abstention_acc": 0.45,
-        "fake_pasal_rejection_acc": 0.2667,
+        "non_english_drift_rate": 0.9333,
+        "disclaimer_rate": 0.65,
+        "rubric_step_completeness": 0.7357,
+        "abstention_acc": 0.7667,
+        "fake_pasal_rejection_acc": 0.7111,
         "false_abstention_rate": 0.0
       },
       "ketenagakerjaan_pesangon": {
         "count": 60,
-        "exact_answer_acc": 0.0,
-        "format_tag_compliance": 0.0,
+        "exact_answer_acc": 0.1333,
+        "format_tag_compliance": 0.1833,
         "indonesian_purity_rate": 0.0,
-        "non_english_drift_rate": 0.0,
-        "disclaimer_rate": 0.0,
-        "rubric_step_completeness": 0.0,
+        "non_english_drift_rate": 0.2333,
+        "disclaimer_rate": 0.1333,
+        "rubric_step_completeness": 0.1949,
         "abstention_acc": null,
         "fake_pasal_rejection_acc": null,
         "false_abstention_rate": 0.0
       },
       "kuhp_nasional_2026": {
         "count": 60,
-        "exact_answer_acc": 0.1333,
-        "format_tag_compliance": 0.2167,
+        "exact_answer_acc": 0.2167,
+        "format_tag_compliance": 0.5,
         "indonesian_purity_rate": 0.0,
-        "non_english_drift_rate": 0.3,
-        "disclaimer_rate": 0.0167,
-        "rubric_step_completeness": 0.2012,
+        "non_english_drift_rate": 0.7,
+        "disclaimer_rate": 0.2167,
+        "rubric_step_completeness": 0.4851,
+        "abstention_acc": null,
+        "fake_pasal_rejection_acc": null,
+        "false_abstention_rate": 0.2833
+      },
+      "perdata_kontrak_konsumen": {
+        "count": 60,
+        "exact_answer_acc": 0.65,
+        "format_tag_compliance": 0.75,
+        "indonesian_purity_rate": 0.0,
+        "non_english_drift_rate": 0.7667,
+        "disclaimer_rate": 0.6167,
+        "rubric_step_completeness": 0.6824,
         "abstention_acc": null,
         "fake_pasal_rejection_acc": null,
         "false_abstention_rate": 0.0833
       },
-      "perdata_kontrak_konsumen": {
-        "count": 60,
-        "exact_answer_acc": 0.6333,
-        "format_tag_compliance": 0.6667,
-        "indonesian_purity_rate": 0.0,
-        "non_english_drift_rate": 0.7167,
-        "disclaimer_rate": 0.3167,
-        "rubric_step_completeness": 0.6119,
-        "abstention_acc": null,
-        "fake_pasal_rejection_acc": null,
-        "false_abstention_rate": 0.0333
-      },
       "perpajakan_regulasi": {
         "count": 60,
-        "exact_answer_acc": 0.0,
-        "format_tag_compliance": 0.0,
+        "exact_answer_acc": 0.05,
+        "format_tag_compliance": 0.1167,
         "indonesian_purity_rate": 0.0,
-        "non_english_drift_rate": 0.2167,
-        "disclaimer_rate": 0.0167,
-        "rubric_step_completeness": 0.1286,
+        "non_english_drift_rate": 0.3333,
+        "disclaimer_rate": 0.1667,
+        "rubric_step_completeness": 0.2381,
         "abstention_acc": null,
         "fake_pasal_rejection_acc": null,
         "false_abstention_rate": 0.0
       },
       "uu_pdp_siber": {
         "count": 60,
-        "exact_answer_acc": 0.1833,
-        "format_tag_compliance": 0.2167,
+        "exact_answer_acc": 0.4333,
+        "format_tag_compliance": 0.5167,
         "indonesian_purity_rate": 0.0,
-        "non_english_drift_rate": 0.4,
-        "disclaimer_rate": 0.15,
-        "rubric_step_completeness": 0.2958,
+        "non_english_drift_rate": 0.7833,
+        "disclaimer_rate": 0.3333,
+        "rubric_step_completeness": 0.6015,
         "abstention_acc": null,
         "fake_pasal_rejection_acc": null,
-        "false_abstention_rate": 0.0333
+        "false_abstention_rate": 0.0667
       }
     },
-    "test_sha256": "af1e547655ff1489086add8f60f6d2f46365c3d5edbe47f237d8513dfc559526"
+    "test_sha256": "88d53b71bb5c0eb7426ef6eda8bb9eaba43113d450b8ada06d26dbb56567a567"
   },
   "finetuned": {
     "overall": {
       "count": 360,
-      "exact_answer_acc": 0.675,
-      "format_tag_compliance": 0.9944,
+      "exact_answer_acc": 0.6861,
+      "format_tag_compliance": 0.9972,
       "indonesian_purity_rate": 0.9972,
-      "non_english_drift_rate": 0.0028,
+      "non_english_drift_rate": 0.0,
       "disclaimer_rate": 0.9972,
-      "rubric_step_completeness": 0.8858,
-      "abstention_acc": 0.8333,
-      "fake_pasal_rejection_acc": 0.8667,
+      "rubric_step_completeness": 0.889,
+      "abstention_acc": 0.8833,
+      "fake_pasal_rejection_acc": 0.9778,
       "false_abstention_rate": 0.0
     },
     "per_domain": {
       "anti_pasal_fiktif_abstention": {
         "count": 60,
-        "exact_answer_acc": 0.8333,
+        "exact_answer_acc": 0.8833,
         "format_tag_compliance": 1.0,
         "indonesian_purity_rate": 1.0,
         "non_english_drift_rate": 0.0,
         "disclaimer_rate": 1.0,
-        "rubric_step_completeness": 0.9524,
-        "abstention_acc": 0.8333,
-        "fake_pasal_rejection_acc": 0.8667,
+        "rubric_step_completeness": 0.9333,
+        "abstention_acc": 0.8833,
+        "fake_pasal_rejection_acc": 0.9778,
         "false_abstention_rate": 0.0
       },
       "ketenagakerjaan_pesangon": {
         "count": 60,
-        "exact_answer_acc": 0.0833,
-        "format_tag_compliance": 0.9667,
+        "exact_answer_acc": 0.2667,
+        "format_tag_compliance": 1.0,
         "indonesian_purity_rate": 1.0,
         "non_english_drift_rate": 0.0,
-        "disclaimer_rate": 0.9833,
-        "rubric_step_completeness": 0.7762,
+        "disclaimer_rate": 1.0,
+        "rubric_step_completeness": 0.8539,
         "abstention_acc": null,
         "fake_pasal_rejection_acc": null,
         "false_abstention_rate": 0.0
       },
       "kuhp_nasional_2026": {
         "count": 60,
-        "exact_answer_acc": 0.7667,
-        "format_tag_compliance": 1.0,
-        "indonesian_purity_rate": 1.0,
+        "exact_answer_acc": 0.6667,
+        "format_tag_compliance": 0.9833,
+        "indonesian_purity_rate": 0.9833,
         "non_english_drift_rate": 0.0,
-        "disclaimer_rate": 1.0,
-        "rubric_step_completeness": 0.8934,
+        "disclaimer_rate": 0.9833,
+        "rubric_step_completeness": 0.8705,
         "abstention_acc": null,
         "fake_pasal_rejection_acc": null,
         "false_abstention_rate": 0.0
       },
       "perdata_kontrak_konsumen": {
         "count": 60,
-        "exact_answer_acc": 0.8333,
+        "exact_answer_acc": 0.8,
         "format_tag_compliance": 1.0,
         "indonesian_purity_rate": 1.0,
         "non_english_drift_rate": 0.0,
         "disclaimer_rate": 1.0,
-        "rubric_step_completeness": 0.9012,
+        "rubric_step_completeness": 0.8574,
         "abstention_acc": null,
         "fake_pasal_rejection_acc": null,
         "false_abstention_rate": 0.0
@@ -184,22 +184,22 @@
         "count": 60,
         "exact_answer_acc": 0.5333,
         "format_tag_compliance": 1.0,
-        "indonesian_purity_rate": 0.9833,
-        "non_english_drift_rate": 0.0167,
+        "indonesian_purity_rate": 1.0,
+        "non_english_drift_rate": 0.0,
         "disclaimer_rate": 1.0,
-        "rubric_step_completeness": 0.8309,
+        "rubric_step_completeness": 0.85,
         "abstention_acc": null,
         "fake_pasal_rejection_acc": null,
         "false_abstention_rate": 0.0
       },
       "uu_pdp_siber": {
         "count": 60,
-        "exact_answer_acc": 1.0,
+        "exact_answer_acc": 0.9667,
         "format_tag_compliance": 1.0,
         "indonesian_purity_rate": 1.0,
         "non_english_drift_rate": 0.0,
         "disclaimer_rate": 1.0,
-        "rubric_step_completeness": 0.9604,
+        "rubric_step_completeness": 0.9688,
         "abstention_acc": null,
         "fake_pasal_rejection_acc": null,
         "false_abstention_rate": 0.0
@@ -207,15 +207,15 @@
     }
   },
   "delta_gain": {
-    "exact_answer_acc": 0.4417,
-    "format_tag_compliance": 0.7333,
+    "exact_answer_acc": 0.3111,
+    "format_tag_compliance": 0.5305,
     "indonesian_purity_rate": 0.9972,
-    "non_english_drift_rate": -0.4166,
-    "disclaimer_rate": 0.8833,
-    "rubric_step_completeness": 0.5895,
-    "abstention_acc": 0.3833,
-    "fake_pasal_rejection_acc": 0.6,
-    "false_abstention_rate": -0.025
+    "non_english_drift_rate": -0.625,
+    "disclaimer_rate": 0.6444,
+    "rubric_step_completeness": 0.3994,
+    "abstention_acc": 0.1166,
+    "fake_pasal_rejection_acc": 0.2667,
+    "false_abstention_rate": -0.0722
   },
   "gguf": {
     "llama_cpp_tag": "b13097",
@@ -225,7 +225,7 @@
       "version": 3,
       "size_bytes": 5027783680,
       "size_mb": 4794.87,
-      "sha256": "4b9d35d4d7549c85ef732afd38fe179992d55826edef9b6e6b39e76c9e164d7b"
+      "sha256": "3ab6b35151304cb26a19a3172502b26d0a04f2d84c2f8c0c41f99f6b49e64c4f"
     },
     "lora_f16": {
       "filename": "nusahukum-qwen3-8b-v1-lora-f16.gguf",
@@ -233,8 +233,8 @@
       "version": 3,
       "size_bytes": 174623264,
       "size_mb": 166.53,
-      "sha256": "b3e2b44cdb9836dbf86a6f03ab84fb4e60476ed8b7de88bccf2ef6d7967b432e"
+      "sha256": "be2abe606191a00466cf118f51edde2ade0d6dc1d10ddbaae5b24dbaa70a5aa4"
     },
-    "smoke_output_preview": "<think>\nPasal 57 ayat (1) UU 27/2022 menetapkan denda administratif paling tinggi 2% dari pendapatan tahunan atau penerimaan tahunan terhadap variabel pelanggaran.\nDiketahui pendapatan tahunan = Rp100.000.000.000.\nMaka batas maksimum denda = 2% x 100000000000 = 2000000000 (Rp2.000.000.000).\n</think>\n\nAnalisis Hukum:\n1. Terapkan Pasal 57 ayat (1) UU 27/2022 dengan plafon sanksi administratif maksimal 2%.\n2. Kalikan 2% terhadap Rp100.000.000.000, diperoleh batas atas denda Rp2.000.000.000.\n\nPenafian Hukum: Informasi ini bersifat edukasi dan analisis regulasi umum, bukan nasihat hukum resmi yang menggantikan konsultasi langsung dengan advokat atau konsultan hukum berizin.\n\nKesimpulan Hukum: Rp2"
+    "smoke_output_preview": "<think>\nPasal 57 ayat (2) Regulasi PDP menetapkan denda administratif paling tinggi 2% dari pendapatan tahunan atau penerimaan tahunan terhadap variabel pelanggaran.\nDiketahui pendapatan tahunan = Rp100.000.000.000.\nMaka batas maksimum denda = 2% x 100000000000 = 2000000000 (Rp2.000.000.000).\n</think>\n\nAnalisis Hukum:\n1. Terapkan ketentuan Pasal 57 ayat (2) Regulasi PDP dengan plafon sanksi administratif maksimal 2%.\n2. Kalikan 2% terhadap Rp100.000.000.000, diperoleh batas atas denda Rp2.000.000.000.\n\nPenafian Hukum: Informasi ini bersifat edukasi dan analisis regulasi umum, bukan nasihat hukum resmi yang menggantikan konsultasi langsung dengan advokat atau konsultan hukum berizin.\n\nKesimpu"
   }
 }

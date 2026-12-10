@@ -21,26 +21,26 @@
 
 | Metrik Utama (`n = 360` Unseen, `60 × 6` Domain) | Untuned `Qwen/Qwen3-8B` | `NusaHukum-8B v1.0` | Selisih |
 |---|---:|---:|---:|
-| **Exact Legal Conclusion Acc** | `23.33%` | **`67.50%`** | **`+44.17 pp`** |
-| **Fake-Pasal & Abstention Acc (`n = 60`)** | `45.00%` | **`83.33%`** | **`+38.33 pp`** |
-| **Fake-Pasal Citation Rejection (`n = 45`)** | `26.67%` | **`86.67%`** | **`+60.00 pp`** |
-| **False Abstention Rate (`n = 300`)** | `2.50%` | **`0.00%`** | **`-2.50 pp`** |
+| **Exact Legal Conclusion Acc** | `37.50%` | **`68.61%`** | **`+31.11 pp`** |
+| **Fake-Pasal & Abstention Acc (`n = 60`)** | `76.67%` | **`88.33%`** | **`+11.66 pp`** |
+| **Fake-Pasal Citation Rejection (`n = 45`)** | `71.11%` | **`97.78%`** | **`+26.67 pp`** |
+| **False Abstention Rate (`n = 300`)** | `7.22%` | **`0.00%`** | **`-7.22 pp`** |
 | **Bahasa Indonesia `<think>` Purity** | `0.00%` | **`99.72%`** | **`+99.72 pp`** |
-| **Non-English / CJK Drift Rate** | `41.94%` | **`0.28%`** | **`-41.66 pp`** |
-| **Legal Disclaimer Rate** | `11.39%` | **`99.72%`** | **`+88.33 pp`** |
-| **Format Tag (`Kesimpulan Hukum:`)** | `26.11%` | **`99.44%`** | **`+73.33 pp`** |
-| **Rubric Step Completeness** | `29.63%` | **`88.58%`** | **`+58.95 pp`** |
+| **Non-English / CJK Drift Rate** | `62.50%` | **`0.00%`** | **`-62.50 pp`** |
+| **Legal Disclaimer Rate** | `35.28%` | **`99.72%`** | **`+64.44 pp`** |
+| **Format Tag (`Kesimpulan Hukum:`)** | `46.67%` | **`99.72%`** | **`+53.05 pp`** |
+| **Rubric Step Completeness** | `48.96%` | **`88.90%`** | **`+39.94 pp`** |
 
 ### Akurasi Per Domain (`n = 60` Unseen per Domain)
 
 | Domain Hukum Indonesia | Untuned `Qwen/Qwen3-8B` | `NusaHukum-8B v1.0` | Bahasa ID `<think>` | Disclaimer |
 |---|---:|---:|---:|---:|
-| `uu_pdp_siber` (UU 27/2022 & UU 1/2024 ITE) | `18.33%` | **`100.00%`** | `100.00%` | `100.00%` |
-| `perdata_kontrak_konsumen` (KUHPerdata & UUPK 8/1999) | `63.33%` | **`83.33%`** | `100.00%` | `100.00%` |
-| `anti_pasal_fiktif_abstention` (Tolak Pasal Fiktif & Abstain) | `45.00%` | **`83.33%`** | `100.00%` | `100.00%` |
-| `kuhp_nasional_2026` (UU 1/2023 KUHP Nasional 2026) | `13.33%` | **`76.67%`** | `100.00%` | `100.00%` |
-| `perpajakan_regulasi` (PP 55/2022, PMK 131/2024, UU HPP) | `0.00%` | **`53.33%`** | `98.33%` | `100.00%` |
-| `ketenagakerjaan_pesangon` (UU 6/2023 & PP 35/2021) | `0.00%` | **`8.33%`** | `100.00%` | `98.33%` |
+| `uu_pdp_siber` (UU 27/2022 & UU 1/2024 ITE) | `43.33%` | **`96.67%`** | `100.00%` | `100.00%` |
+| `anti_pasal_fiktif_abstention` (Tolak Pasal Fiktif & Abstain) | `76.67%` | **`88.33%`** | `100.00%` | `100.00%` |
+| `perdata_kontrak_konsumen` (KUHPerdata & UUPK 8/1999) | `65.00%` | **`80.00%`** | `100.00%` | `100.00%` |
+| `kuhp_nasional_2026` (UU 1/2023 KUHP Nasional 2026) | `21.67%` | **`66.67%`** | `98.33%` | `98.33%` |
+| `perpajakan_regulasi` (PP 55/2022, PMK 131/2024, UU HPP) | `5.00%` | **`53.33%`** | `100.00%` | `100.00%` |
+| `ketenagakerjaan_pesangon` (UU 6/2023 & PP 35/2021) | `13.33%` | **`26.67%`** | `100.00%` | `100.00%` |
 
 ---
 
@@ -51,16 +51,18 @@
 
 ## Artefak & Checksum SHA-256 (`llama.cpp b13097`)
 
-- **HF Dataset:** [`ridloabelian/nusahukum-bench`](https://huggingface.co/datasets/ridloabelian/nusahukum-bench) (`test_sha256`: `af1e547655ff1489086add8f60f6d2f46365c3d5edbe47f237d8513dfc559526`)
+- **HF Dataset:** [`ridloabelian/nusahukum-bench`](https://huggingface.co/datasets/ridloabelian/nusahukum-bench) (`test_sha256`: `88d53b71bb5c0eb7426ef6eda8bb9eaba43113d450b8ada06d26dbb56567a567`)
 - **HF LoRA:** [`ridloabelian/nusahukum-qwen3-8b-lora`](https://huggingface.co/ridloabelian/nusahukum-qwen3-8b-lora)
-  - `adapter_model.safetensors` (`349,243,752` B): `e99a9a1728d67bae6336df8a11543afa7a6ad62a32df9b5f47ce1bc585d53357`
+  - `adapter_model.safetensors` (`349,243,752` B): `66ba5c9d492a7aa5755bef4d0de2ad7bd13cfac108adfb963d9388fbf3130aa7`
+  - `adapter_config.json` (`1,192` B): `b181564b94c1fd7b7dbae6bf6a3f387bdcf35a85ee38583d153e8d936a9f89c3`
   - `tokenizer.json` (`11,422,916` B): `fd9dcae7842989dbf9a4e401ef7e4780c8baae5e17174c6e345ef52f50f1422a`
-  - `eval_metrics.json` (`8,196` B): `ac92993fc9a4e259ea8b4ecb0c16013d259c9b9abd0a0610091e1c1aafa65669`
+  - `eval_metrics.json` (`8,212` B): `5306324f7cd6579b3edcdc3f264743b610312d1c41b69895ee2cdb4683858328`
+  - `showcase_samples.json` (`148,067` B): `bb33ba678172e1289356764786924a67de14077ede4aa44611660003259a1ba0`
 - **HF GGUF:** [`ridloabelian/nusahukum-qwen3-8b-gguf`](https://huggingface.co/ridloabelian/nusahukum-qwen3-8b-gguf)
-  - `nusahukum-qwen3-8b-v1-Q4_K_M.gguf` (`5,027,783,680` B, `GGUF` v3): `4b9d35d4d7549c85ef732afd38fe179992d55826edef9b6e6b39e76c9e164d7b`
-  - `nusahukum-qwen3-8b-v1-lora-f16.gguf` (`174,623,264` B, `GGUF` v3): `b3e2b44cdb9836dbf86a6f03ab84fb4e60476ed8b7de88bccf2ef6d7967b432e`
+  - `nusahukum-qwen3-8b-v1-Q4_K_M.gguf` (`5,027,783,680` B, `GGUF` v3): `3ab6b35151304cb26a19a3172502b26d0a04f2d84c2f8c0c41f99f6b49e64c4f`
+  - `nusahukum-qwen3-8b-v1-lora-f16.gguf` (`174,623,264` B, `GGUF` v3): `be2abe606191a00466cf118f51edde2ade0d6dc1d10ddbaae5b24dbaa70a5aa4`
   - `Modelfile` (`2,110` B): `c59446495f530ea503ef2a4bf98ccabff8d20afc60d2f53ae9ce0594bfc43431`
-  - `gguf_smoke_test.txt` (`728` B, `llama-completion` output `Kesimpulan Hukum: Rp2.000.000.000`): `7b98f1ed2360eb1f92fa8e1bf16207de5c3b0a2ecbbf0bb8b1a3cecfe9e7b203`
+  - `gguf_smoke_test.txt` (`742` B, `llama-completion` output `Kesimpulan Hukum: Rp2.000.000.000`): `b33d89fe8f66da62c729f18e6979fb32a9d3e87d6dcd9258659ee19a249d8836`
 - **HF Interactive Playground:** [`spaces/ridloabelian/nusahukum-playground`](https://huggingface.co/spaces/ridloabelian/nusahukum-playground)
 
 ## Quickstart Lokal (Ollama 1-Click)
