@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NusaHukum-8B v1.0 — Indonesian Legal Reasoning Explorer &amp; Calculator</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badges">
+        <span class="badge">NusaStack Ecosystem · NusaHukum-8B v1.0</span>
+        <span class="badge">Qwen/Qwen3-8B Native bf16 LoRA (r=32, α=64)</span>
+        <span class="badge">UU PDP · KUHP 2026 · PP 35/2021 · Pajak · Anti-Pasal Fiktif</span>
+        <span class="badge">Apache-2.0 · Standalone Q4_K_M GGUF</span>
+      </div>
+      <h1>NusaHukum-8B v1.0 — Penalaran Hukum Indonesia &amp; Verifikator Regulasi</h1>
+      <p>
+        Eksplorasi rantai berpikir <code>&lt;think&gt;...&lt;/think&gt;</code>, penafian hukum, dan kalkulator hukum terverifikasi pada <code>n = 360</code> kasus uji tak-terlihat (<code>60 × 6</code> domain: UU PDP &amp; ITE, KUHP Nasional 2026, Ketenagakerjaan/Pesangon PP 35/2021, Perpajakan PP 55/2022 &amp; PMK 131/2024, Perdata/Konsumen, serta Penolakan Pasal Fiktif) antara <strong>Untuned Qwen/Qwen3-8B</strong> vs <strong>NusaHukum-8B v1.0</strong>.
+      </p>
+      <div class="links">
+        <a href="https://huggingface.co/ridloabelian/nusahukum-qwen3-8b-lora" target="_blank" rel="noopener">⚖️ LoRA Adapter</a>
+        <a href="https://huggingface.co/ridloabelian/nusahukum-qwen3-8b-gguf" target="_blank" rel="noopener">📦 GGUF (Q4_K_M + LoRA F16)</a>
+        <a href="https://huggingface.co/datasets/ridloabelian/nusahukum-bench" target="_blank" rel="noopener">📊 Dataset nusahukum-bench</a>
+        <a href="https://github.com/ridloabelian/nusahukum" target="_blank" rel="noopener">💻 GitHub NusaHukum</a>
+        <a href="https://huggingface.co/spaces/ridloabelian/nusastack-playground" target="_blank" rel="noopener">🛡️ NusaStack Unified</a>
+        <a href="https://huggingface.co/spaces/ridloabelian/ecosystem-hub" target="_blank" rel="noopener">🌐 Ecosystem Hub</a>
+      </div>
+    </header>
+
+    <div id="status-banner" class="status-banner hidden"></div>
+
+    <section class="card">
+      <div class="mode-header">
+        <h2>Explorer Kasus Unseen: Untuned Qwen3-8B vs NusaHukum-8B v1.0</h2>
+        <div id="view-tabs" class="pill-strip" style="margin-bottom:0">
+          <button type="button" class="pill active" data-view="full">Lengkap (&lt;think&gt; + Analisis + Penafian)</button>
+          <button type="button" class="pill" data-view="think">Hanya Blok &lt;think&gt; (Cek Drift Bahasa)</button>
+          <button type="button" class="pill" data-view="answer">Analisis &amp; Kesimpulan Hukum</button>
+        </div>
+      </div>
+
+      <div id="domain-filter" class="pill-strip"></div>
+      <div id="sample-pills" class="pill-strip"></div>
+      <div id="sample-meta" class="meta-bar">Memuat data evaluasi NusaHukum-8B...</div>
+
+      <div class="context-panel">
+        <h3>Kasus Hukum Unseen (<span id="question-domain-label">-</span>)</h3>
+        <pre id="question-body" class="turn-body"></pre>
+      </div>
+
+      <div class="compare-grid">
+        <div class="col-box">
+          <h3><span>Target Terverifikasi Solver</span><span class="tag ok">CLEAN-ROOM</span></h3>
+          <div id="gt-badges" class="score-row"></div>
+          <pre id="gt-view" class="code-out"></pre>
+        </div>
+        <div class="col-box">
+          <h3><span>Untuned Base (Qwen3-8B)</span></h3>
+          <div id="base-badges" class="score-row"></div>
+          <pre id="base-view" class="code-out"></pre>
+        </div>
+        <div class="col-box">
+          <h3><span>Fine-Tuned NusaHukum-8B v1.0</span></h3>
+          <div id="ft-badges" class="score-row"></div>
+          <pre id="ft-view" class="code-out"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Eksplorator Interaktif Regulasi: Pesangon (PP 35/2021), Pajak (PP 55/2022 &amp; PMK 131/2024) &amp; Registri Pasal</h2>
+      <div class="calc-grid">
+        <div class="col-box">
+          <h3><span>Kalkulator Pesangon PP 35/2021</span><span class="tag ok">EXACT</span></h3>
+          <label class="field-label" for="sev-wage">Upah Bulanan Tetap (Rp)</label>
+          <input id="sev-wage" type="number" value="8000000" min="1000000" step="500000" />
+          <label class="field-label" for="sev-years">Masa Kerja (Tahun)</label>
+          <input id="sev-years" type="number" value="10" min="0" max="45" step="1" />
+          <label class="field-label" for="sev-reason">Dasar Hukum PHK</label>
+          <select id="sev-reason">
+            <option value="efisiensi_non_rugi">Pasal 43(2): Efisiensi cegah kerugian (1x UP + 1x UPMK)</option>
+            <option value="efisiensi_rugi">Pasal 43(1): Efisiensi karena rugi (0,5x UP + 1x UPMK)</option>
+            <option value="pensiun">Pasal 56: Memasuki usia pensiun (1,75x UP + 1x UPMK)</option>
+            <option value="meninggal_dunia">Pasal 57: Pekerja meninggal dunia (2x UP + 1x UPMK)</option>
+          </select>
+          <div id="sev-out" class="calc-result"></div>
+        </div>
+
+        <div class="col-box">
+          <h3><span>Kalkulator PPh UMKM &amp; PPN PMK 131/2024</span><span class="tag ok">EXACT</span></h3>
+          <label class="field-label" for="tax-wp">Status Wajib Pajak (PP 55/2022)</label>
+          <select id="tax-wp">
+            <option value="op">WP Orang Pribadi (bebas s.d. Rp500 juta)</option>
+            <option value="badan">WP Badan PT/CV (0,5% dari rupiah pertama)</option>
+          </select>
+          <label class="field-label" for="tax-omzet">Omzet Tahunan UMKM (Rp)</label>
+          <input id="tax-omzet" type="number" value="720000000" min="0" step="10000000" />
+          <label class="field-label" for="tax-nonmewah">Penyerahan BKP Non-Mewah PMK 131/2024 (Rp)</label>
+          <input id="tax-nonmewah" type="number" value="30000000" min="0" step="1000000" />
+          <label class="field-label" for="tax-mewah">Penyerahan BKP Mewah PPnBM 12% (Rp)</label>
+          <input id="tax-mewah" type="number" value="50000000" min="0" step="1000000" />
+          <div id="tax-out" class="calc-result"></div>
+        </div>
+
+        <div class="col-box">
+          <h3><span>Pemeriksa Registri Pasal Anti-Halusinasi</span><span class="tag ok">GUARD</span></h3>
+          <label class="field-label" for="reg-law">Pilih Regulasi Positif RI</label>
+          <select id="reg-law">
+            <option value="UU 27/2022|76">UU 27/2022 (UU PDP · Maks Pasal 76)</option>
+            <option value="UU 1/2023|624">UU 1/2023 (KUHP Nasional · Maks Pasal 624)</option>
+            <option value="PP 35/2021|66">PP 35/2021 (PHK &amp; Lembur · Maks Pasal 66)</option>
+            <option value="UU 8/1999|65">UU 8/1999 (Perlindungan Konsumen · Maks Pasal 65)</option>
+            <option value="KUHPerdata|1993">KUHPerdata / BW (Maks Pasal 1993)</option>
+          </select>
+          <label class="field-label" for="reg-pasal">Nomor Pasal yang Diperiksa</label>
+          <input id="reg-pasal" type="number" value="46" min="1" max="5000" />
+          <div id="reg-out" class="calc-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Benchmark Unseen Keseluruhan (n = 360 Kasus Disjoint · Base vs NusaHukum-8B v1.0)</h2>
+      <div class="table-wrap">
+        <table class="metrics">
+          <thead>
+            <tr><th>Metrik Evaluasi</th><th>Untuned Qwen3-8B</th><th>NusaHukum-8B v1.0</th><th>Delta</th></tr>
+          </thead>
+          <tbody id="bench-overall-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Rincian Per Domain Hukum (60 Kasus Unseen × 6 Domain = 360)</h2>
+      <div class="table-wrap">
+        <table class="metrics">
+          <thead>
+            <tr>
+              <th>Domain Hukum</th>
+              <th>N</th>
+              <th>Base Exact Acc</th>
+              <th>NusaHukum Exact Acc</th>
+              <th>Base ID Purity</th>
+              <th>NusaHukum ID Purity</th>
+              <th>NusaHukum Disclaimer</th>
+              <th>NusaHukum Rubric</th>
+            </tr>
+          </thead>
+          <tbody id="bench-domain-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Quickstart Lokal (1-Click Ollama &amp; GGUF)</h2>
+      <pre class="code-out">ollama run hf.co/ridloabelian/nusahukum-qwen3-8b-gguf:Q4_K_M
+
+# Atau pasang manual dengan Modelfile:
+huggingface-cli download ridloabelian/nusahukum-qwen3-8b-gguf nusahukum-qwen3-8b-v1-Q4_K_M.gguf --local-dir ./deploy
+ollama create nusahukum-8b -f deploy/Modelfile.nusahukum
+ollama run nusahukum-8b</pre>
+    </section>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

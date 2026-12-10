@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nusahukum"
+version = "1.0.0"
+description = "NusaHukum-8B v1.0: Frontier Indonesian Legal, UU-PDP, KUHP Nasional 2026, Labor & Tax Statutory Reasoning LLM"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+authors = [
+    { name = "Ridlo Abelian", email = "4745505+ridloabelian@users.noreply.github.com" },
+]
+dependencies = []
+
+[project.optional-dependencies]
+dataset = [
+    "pyarrow>=15.0",
+    "huggingface_hub>=0.24",
+]
+train = [
+    "torch>=2.3",
+    "transformers>=4.51",
+    "peft>=0.13",
+    "accelerate>=0.34",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

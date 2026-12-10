@@ -1,0 +1,86 @@
+name: NusaHukum-8B CI
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install package in editable mode
+        run: python -m pip install --upgrade pip && pip install -e .
+      - name: Compile-check Python modules
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -B -m py_compile src/nusahukum/*.py scripts/*.py colab_jobs/*.py tests/*.py
+      - name: Run statutory solver, dataset audit, evaluator, and deploy tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          PYTHONPATH=src python -B -m unittest discover -s tests -v
+      - name: Verify clean-room dataset generator & zero-leakage audit
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          PYTHONPATH=src python -B scripts/build_dataset.py --audit-only
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build and check sdist and wheel
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          python -m twine check dist/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nusahukum-dist
+          path: dist/
+
+  release-assets:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: nusahukum-dist
+          path: dist/
+      - name: Attach wheel and sdist to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          for attempt in 1 2 3 4 5; do
+            if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+              gh release upload "${TAG}" dist/* --repo "${GITHUB_REPOSITORY}" --clobber
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "GitHub Release ${TAG} not found; skipping release asset upload."
