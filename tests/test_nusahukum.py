@@ -17,6 +17,7 @@ from nusahukum.contexts import (  # noqa: E402
     CIVIL_CONSUMER_RULES,
     CROSS_STATUTE_SWAP_POOLS,
     KUHP_RULES,
+    LABOR_CONCEPT_RULES,
     OUT_OF_RANGE_PASAL_POOLS,
     PDP_ITE_RULES,
     PHANTOM_STATUTE_POOLS,
@@ -128,7 +129,7 @@ class TestContextAndDatasetZeroLeakage(unittest.TestCase):
             self.assertEqual(trn & tst, set())
             self.assertEqual(val & tst, set())
 
-        for rpool in (PDP_ITE_RULES, KUHP_RULES, CIVIL_CONSUMER_RULES):
+        for rpool in (PDP_ITE_RULES, KUHP_RULES, CIVIL_CONSUMER_RULES, LABOR_CONCEPT_RULES):
             ids = {k: {str(r["rule_id"]) for r in v} for k, v in rpool.items()}
             self.assertEqual(ids["train"] & ids["test"], set())
             self.assertEqual(ids["validation"] & ids["test"], set())
@@ -226,6 +227,33 @@ class TestEvaluatorAndDeploy(unittest.TestCase):
             self.assertTrue((out_dir / "showcase_manifest.json").is_file())
             self.assertTrue((out_dir / "test.jsonl").is_file())
             self.assertEqual(len((out_dir / "test.jsonl").read_text(encoding="utf-8").splitlines()), 360)
+
+    def test_space_playground_data_and_eval_metrics(self) -> None:
+        data_dir = ROOT / "space_playground" / "data"
+        metrics_path = data_dir / "eval_metrics.json"
+        showcase_path = data_dir / "showcase_samples.json"
+        self.assertTrue(metrics_path.is_file(), msg="Missing space_playground/data/eval_metrics.json")
+        self.assertTrue(showcase_path.is_file(), msg="Missing space_playground/data/showcase_samples.json")
+
+        metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+        self.assertEqual(metrics["base"]["overall"]["count"], 360)
+        self.assertEqual(metrics["finetuned"]["overall"]["count"], 360)
+        self.assertGreater(metrics["finetuned"]["overall"]["exact_answer_acc"], metrics["base"]["overall"]["exact_answer_acc"])
+        self.assertEqual(metrics["gguf"]["q4_k_m"]["magic"], "GGUF")
+        self.assertEqual(metrics["gguf"]["q4_k_m"]["version"], 3)
+        self.assertEqual(metrics["gguf"]["lora_f16"]["magic"], "GGUF")
+        self.assertEqual(metrics["gguf"]["lora_f16"]["version"], 3)
+
+        for dom in ALL_DOMAINS:
+            self.assertEqual(metrics["base"]["per_domain"][dom]["count"], 60)
+            self.assertEqual(metrics["finetuned"]["per_domain"][dom]["count"], 60)
+
+        showcase = json.loads(showcase_path.read_text(encoding="utf-8"))
+        self.assertEqual(len(showcase), 12)
+        for item in showcase:
+            recomputed = score_prediction(item["finetuned_raw_output"], item)
+            self.assertEqual(recomputed["exact_answer_acc"], item["finetuned_scores"]["exact_answer_acc"])
+            self.assertEqual(recomputed["indonesian_purity"], item["finetuned_scores"]["indonesian_purity"])
 
 
 if __name__ == "__main__":

@@ -2,11 +2,11 @@
 title: NusaHukum-8B v1.0 Playground
 emoji: ⚖️
 colorFrom: blue
-colorTo: slate
+colorTo: indigo
 sdk: static
 pinned: false
 license: apache-2.0
-short_description: Indonesian Legal, UU-PDP, KUHP 2026, Labor & Tax Reasoning LLM
+short_description: Indonesian Legal, UU-PDP, KUHP 2026 & Tax LLM
 ---
 
 # NusaHukum-8B v1.0 — Indonesian Legal Statutory & Severance/Tax Explorer
